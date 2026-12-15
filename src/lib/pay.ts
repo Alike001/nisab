@@ -11,7 +11,8 @@ export const USDC_MAINNET = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZ
 export type Net = "mainnet" | "devnet";
 
 export const RPC: Record<Net, string> = {
-  mainnet: process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com",
+  // Mainnet goes through our /api/rpc proxy so the RPC key stays on the server.
+  mainnet: typeof window !== "undefined" ? `${window.location.origin}/api/rpc` : "https://api.mainnet-beta.solana.com",
   devnet: process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
 };
 
