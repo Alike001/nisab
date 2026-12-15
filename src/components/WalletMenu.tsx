@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { copyText } from "@/lib/copy";
 
 /** Connect button; once connected, a small menu: weigh, copy, change, disconnect. */
 export default function WalletMenu({ onWeigh, onConnectIntent = () => {} }: { onWeigh?: () => void; onConnectIntent?: () => void }) {
@@ -41,7 +42,7 @@ export default function WalletMenu({ onWeigh, onConnectIntent = () => {} }: { on
         <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-ink bg-paper p-1.5 shadow-[4px_4px_0_var(--ink)]">
           <p className="num truncate px-3 pb-1 pt-1.5 text-xs text-ink-2">{a}</p>
           <button role="menuitem" className={item} onClick={() => { setOpen(false); weigh(); }}>Weigh this wallet</button>
-          <button role="menuitem" className={item} onClick={() => { navigator.clipboard?.writeText(a); setCopied(true); setTimeout(() => setCopied(false), 1200); }}>
+          <button role="menuitem" className={item} onClick={() => { copyText(a).then((ok) => { setCopied(ok); setTimeout(() => setCopied(false), 1200); }); }}>
             {copied ? "Copied" : "Copy address"}
           </button>
           <button role="menuitem" className={item} onClick={() => { setOpen(false); onConnectIntent(); setVisible(true); }}>Change wallet</button>

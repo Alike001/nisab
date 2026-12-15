@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { PublicKey } from "@solana/web3.js";
 import Attribution from "@/components/Attribution";
+import { copyText } from "@/lib/copy";
 
 function valid(s: string) {
   try {
@@ -35,7 +36,7 @@ export default function Give() {
   }, [ok, blink]);
 
   const copy = (k: string, v: string) => {
-    navigator.clipboard.writeText(v);
+    copyText(v);
     setCopied(k);
     setTimeout(() => setCopied(""), 1500);
   };

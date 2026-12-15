@@ -6,6 +6,7 @@ import { buildZakatTx, type Net } from "@/lib/pay";
 import { formatMoney, hijri, nextHawl, type Currency } from "@/lib/zakat";
 import { useNetwork } from "./Network";
 import { TestWalletButton, useIsTestWallet } from "./TestWallet";
+import { copyText } from "@/lib/copy";
 
 /** A real devnet payment made through this app, shown at the end of the example walk-through. */
 const SAMPLE_RECEIPT = process.env.NEXT_PUBLIC_SAMPLE_RECEIPT || "4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY";
@@ -159,7 +160,7 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
             <p className="mt-2 text-sm text-paper/70">Your zakat is on-chain with a memo. Keep the receipt for your records, or send it to the charity as proof.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <a href={receiptUrl} className="rounded-full bg-paper px-5 py-2.5 text-sm font-medium text-ink">Open receipt</a>
-              <button onClick={() => { navigator.clipboard.writeText(location.origin + receiptUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
+              <button onClick={() => { copyText(location.origin + receiptUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
                 className="rounded-full border border-paper/40 px-5 py-2.5 text-sm">{copied ? "Copied" : "Copy receipt link"}</button>
             </div>
             <p className="mt-5 border-t border-paper/15 pt-4 text-xs text-paper/60">
