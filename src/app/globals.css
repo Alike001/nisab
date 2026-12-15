@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f4efe4;
+  --paper-2: #ebe4d4;
+  --ink: #1c1a16;
+  --ink-2: #57524a;
+  --rule: #d6ccb6;
+  --green: #1f5a3a;
+  --gold: #a87b22;
+  --rust: #a3412a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-green: var(--green);
+  --color-gold: var(--gold);
+  --color-rust: var(--rust);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--paper); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #fbf7ee 0%, transparent 60%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+.paper-grain::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .35;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 .08 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.num { font-family: var(--font-geist-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.rule { border-color: var(--rule); }
+.ledger-row:nth-child(odd) { background: rgba(255,255,255,.28); }
+.ink-btn { background: var(--ink); color: var(--paper); transition: transform .15s ease, background .15s ease; }
+.ink-btn:hover { background: #000; transform: translateY(-1px); }
+.ink-btn:disabled { opacity: .45; transform: none; cursor: not-allowed; }
+.ghost-btn { border: 1px solid var(--ink); transition: background .15s ease; }
+.ghost-btn:hover { background: rgba(28,26,22,.06); }
+.chip { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .5s ease both; }
+.wallet-adapter-button-trigger { background: var(--ink) !important; border-radius: 999px !important; height: 40px !important; font-family: var(--font-geist-sans) !important; font-size: 14px !important; }
+.wallet-adapter-modal-wrapper { background: var(--paper) !important; }
+.wallet-adapter-modal-title, .wallet-adapter-modal-list .wallet-adapter-button { color: var(--ink) !important; }
+.wallet-adapter-modal-list .wallet-adapter-button:hover { background: var(--paper-2) !important; }
