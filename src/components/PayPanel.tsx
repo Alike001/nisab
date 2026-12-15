@@ -75,7 +75,7 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
   const receiptUrl = state.sig ? `/r/${state.sig}?net=${net}` : "";
 
   return (
-    <div id="pay" className="rise mt-8 grid gap-6 rounded-3xl border border-ink bg-ink p-7 text-paper md:grid-cols-[1.2fr_1fr]">
+    <div id="pay" className="rise mt-8 scroll-mt-6 grid gap-6 rounded-3xl border border-ink bg-ink p-7 text-paper md:grid-cols-[1.2fr_1fr]">
       <div>
         <p className="font-serif text-3xl">Pay it, and keep the receipt.</p>
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-paper/70">

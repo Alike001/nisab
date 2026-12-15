@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
-import { scanWallet } from "@/lib/scan";
+import { scanWallet, scanExample } from "@/lib/scan";
 
 
 export async function GET(req: NextRequest) {
   const address = req.nextUrl.searchParams.get("address")?.trim() ?? "";
+  if (address === "example") {
+    try {
+      return NextResponse.json(await scanExample());
+    } catch (e) {
+      return NextResponse.json({ error: e instanceof Error ? e.message : "Example failed" }, { status: 502 });
+    }
+  }
   try {
     new PublicKey(address);
   } catch {

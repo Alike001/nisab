@@ -6,8 +6,12 @@ import Scale from "./Scale";
 import Ledger from "./Ledger";
 import PayPanel from "./PayPanel";
 import Attribution from "./Attribution";
+import Tour from "./Tour";
 import { computeZakat, formatMoney, hijri, nisabUsd, NISAB_GRAMS, type Currency, type Metals, type Standard, type Valuation } from "@/lib/zakat";
 import type { ScanReport } from "@/lib/scan";
+
+/** Devnet-only test recipient. Nobody holds its key: test payments simply land there. */
+const TEST_FUND = "9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ";
 
 type Rates = { currencies: Currency[]; metals: Metals; source: string; at: string };
 
@@ -36,6 +40,7 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [otherLocal, setOtherLocal] = useState("");
   const [debtsLocal, setDebtsLocal] = useState("");
+  const [tour, setTour] = useState(false);
 
   useEffect(() => {
     setCurrencyCode(guessCurrency());
@@ -54,6 +59,7 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Scan failed");
       setReport(d);
+      if (d.example) setTour(true);
       const url = new URL(window.location.href);
       url.searchParams.set("wallet", addr);
       window.history.replaceState(null, "", url);
@@ -122,8 +128,17 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
             Zakat is 2.5% of the wealth you hold above the <b className="text-ink">nisab</b>, the value of 85&nbsp;g of gold. Your wallet app shows you
             screen prices. Nisab prices every token with CoinGecko and counts <b className="text-ink">only what you could actually sell</b>. Then you pay in one tap.
           </p>
+          <div className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-ink/15 bg-white/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium">New here? Try it with no wallet.</p>
+              <p className="text-sm text-ink-2">An example wallet, priced live, with a 3-step guide.</p>
+            </div>
+            <button onClick={() => { setAddressInput(""); scan("example"); }} disabled={busy} className="ink-btn shrink-0 rounded-full px-5 py-2.5 text-sm font-medium">
+              {busy && !addressInput ? "Loading…" : "Try an example →"}
+            </button>
+          </div>
           <form
-            className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
+            className="mt-4 flex max-w-xl flex-col gap-3 sm:flex-row"
             onSubmit={(e) => {
               e.preventDefault();
               if (addressInput.trim()) scan(addressInput.trim());
@@ -173,10 +188,16 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
       {/* ---------- result ---------- */}
       {report && rates && (
         <section id="result" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-16">
+          {report.example && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/50 bg-gold/10 px-5 py-3 text-sm">
+              <p><b>Example wallet.</b> The holdings are made up; every price, liquidity figure and exit quote is live from CoinGecko and Solana right now.</p>
+              <button onClick={() => setTour(true)} className="underline underline-offset-4">Replay the guide</button>
+            </div>
+          )}
           <div className="rise grid gap-6 md:grid-cols-[1.3fr_1fr]">
-            <div className="rounded-3xl border border-ink bg-white/50 p-7 shadow-[6px_6px_0_var(--ink)]">
+            <div id="verdict" className="rounded-3xl border border-ink bg-white/50 p-6 shadow-[6px_6px_0_var(--ink)] md:p-7">
               <p className="text-xs uppercase tracking-[.2em] text-ink-2">
-                {report.address.slice(0, 4)}…{report.address.slice(-4)} · weighed {new Date(report.scannedAt).toLocaleTimeString()}
+                {report.example ? "Example wallet" : `${report.address.slice(0, 4)}…${report.address.slice(-4)}`} · weighed {new Date(report.scannedAt).toLocaleTimeString()}
               </p>
               {z.above ? (
                 <>
@@ -234,13 +255,14 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
             dueUsd={z.due}
             cur={cur}
             solUsd={solUsd}
-            defaultTo={payTo}
-            defaultToName={payToName}
+            defaultTo={payTo ?? (report.example ? TEST_FUND : undefined)}
+            defaultToName={payToName ?? (report.example ? "Nisab test fund (devnet)" : undefined)}
             hijriYear={hijri().split(" ").pop() ?? ""}
           />
         </section>
       )}
 
+      {tour && report?.example && <Tour onClose={() => setTour(false)} />}
       <HowItWorks />
       <Attribution source={rates?.source ?? report?.source} />
     </div>

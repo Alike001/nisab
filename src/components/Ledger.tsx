@@ -22,7 +22,7 @@ export default function Ledger({ report, cur, valuation, excluded, setExcluded }
     setExcluded(s);
   };
   return (
-    <div className="rise mt-8 overflow-hidden rounded-3xl border border-rule bg-white/30">
+    <div id="ledger" className="rise mt-8 scroll-mt-6 overflow-hidden rounded-3xl border border-rule bg-white/30">
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-rule px-6 py-4">
         <div>
           <p className="font-serif text-2xl">The ledger</p>

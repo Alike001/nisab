@@ -1,6 +1,6 @@
 import "server-only";
-import { walletHoldings, WSOL } from "./solana-read";
-import { solanaTokens, coinCategories, exchangeRates, DATA_SOURCE } from "./coingecko";
+import { walletHoldings, WSOL, type Holding } from "./solana-read";
+import { solanaTokens, coinCategories, exchangeRates, cg, DATA_SOURCE, type OnchainToken } from "./coingecko";
 import { exitQuoteUsd, USDC } from "./jupiter";
 import type { Currency, Metals } from "./zakat";
 
@@ -39,6 +39,7 @@ export type TokenLine = {
 
 export type ScanReport = {
   address: string;
+  example?: boolean;
   scannedAt: string;
   source: string;
   lines: TokenLine[];
@@ -70,7 +71,54 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
 
 export async function scanWallet(address: string): Promise<ScanReport> {
   const holdings = (await walletHoldings(address)).slice(0, 150);
-  const meta = await solanaTokens(holdings.map((h) => h.mint));
+  return scanHoldings(address, holdings);
+}
+
+/* ---------- example wallet: made-up holdings, real live prices ---------- */
+const EXAMPLE: { mint: string; usd: number }[] = [
+  { mint: WSOL, usd: 4000 },
+  { mint: USDC, usd: 2500 },
+  { mint: "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", usd: 1200 }, // JUP
+  { mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", usd: 1800 }, // BONK
+  { mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", usd: 900 }, // WIF
+];
+
+async function thinTrendingMint(): Promise<string | null> {
+  try {
+    const r = await cg<{ data: { attributes: { reserve_in_usd: string }; relationships: { base_token: { data: { id: string } } } }[] }>(
+      "/onchain/networks/solana/trending_pools?page=1",
+      10 * 60_000,
+    );
+    const skip = new Set([WSOL, USDC]);
+    const pick = (r.data ?? [])
+      .map((p) => ({ reserve: Number(p.attributes.reserve_in_usd), mint: p.relationships.base_token.data.id.replace(/^solana_/, "") }))
+      .filter((p) => p.reserve > 3000 && p.reserve < 40000 && !skip.has(p.mint))
+      .sort((a, b) => a.reserve - b.reserve)[0];
+    return pick?.mint ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function scanExample(): Promise<ScanReport> {
+  const thin = await thinTrendingMint();
+  const plan = thin ? [...EXAMPLE, { mint: thin, usd: 3000 }] : EXAMPLE;
+  const meta = await solanaTokens(plan.map((p) => p.mint));
+  const holdings: Holding[] = [];
+  for (const p of plan) {
+    const t = meta.get(p.mint);
+    const price = p.mint === USDC ? 1 : Number(t?.price_usd ?? 0);
+    if (!price || !t) continue;
+    const amount = p.usd / price;
+    holdings.push({ mint: p.mint, amount, decimals: t.decimals, raw: BigInt(Math.floor(amount * 10 ** t.decimals)).toString(), program: "spl" });
+  }
+  const report = await scanHoldings("example", holdings, meta);
+  report.example = true;
+  return report;
+}
+
+async function scanHoldings(address: string, holdings: Holding[], known?: Map<string, OnchainToken>): Promise<ScanReport> {
+  const meta = known ?? (await solanaTokens(holdings.map((h) => h.mint)));
   const now = Date.now() / 1000;
 
   const lines: TokenLine[] = holdings.map((h) => {

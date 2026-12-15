@@ -11,7 +11,7 @@ export default function Attribution({ source }: { source?: string }) {
         </p>
         <p className="flex gap-4">
           <a href="/give" className="hover:underline">For charities</a>
-          <a href="https://github.com/" className="hover:underline" id="repo-link">Source</a>
+          <a href="https://github.com/Alike001/nisab" target="_blank" rel="noreferrer" className="hover:underline">Source</a>
         </p>
       </div>
     </footer>
