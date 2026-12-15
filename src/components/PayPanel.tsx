@@ -5,6 +5,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { buildZakatTx, type Net } from "@/lib/pay";
 import { formatMoney, hijri, nextHawl, type Currency } from "@/lib/zakat";
 import { useNetwork } from "./Network";
+import { TestWalletButton, useIsTestWallet } from "./TestWallet";
 
 /** A real devnet payment made through this app, shown at the end of the example walk-through. */
 const SAMPLE_RECEIPT = process.env.NEXT_PUBLIC_SAMPLE_RECEIPT || "4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY";
@@ -20,12 +21,13 @@ function validKey(s: string) {
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
 
-export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName, hijriYear, example, onConnect }: {
+export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName, hijriYear, example, onConnect, onTestWallet }: {
   dueUsd: number; cur: Currency; solUsd: number; defaultTo?: string; defaultToName?: string; hijriYear: string;
-  example: boolean; onConnect: (n?: Net) => void;
+  example: boolean; onConnect: (n?: Net) => void; onTestWallet?: () => void;
 }) {
   const { publicKey, signTransaction } = useWallet();
   const { net, setNet } = useNetwork();
+  const isTestWallet = useIsTestWallet();
   const [to, setTo] = useState(defaultTo ?? "");
   const [amountLocal, setAmountLocal] = useState("");
   const [state, setState] = useState<{ kind: "idle" | "busy" | "done" | "error"; msg?: string; sig?: string; net?: string }>({ kind: "idle" });
@@ -40,7 +42,7 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
   }, [dueUsd, cur, net, example]);
 
   const usd = (Number(amountLocal.replace(/,/g, "")) || 0) * cur.usdPer;
-  const canPay = usd > 0 && validKey(to) && (net === "mainnet" || solUsd > 0);
+  const canPay = usd > 0 && validKey(to) && (net === "mainnet" || solUsd > 0) && !(isTestWallet && net === "mainnet");
   const memo = `Nisab zakat ${hijriYear} AH · ${formatMoney(usd, cur)}${defaultToName ? ` · to ${defaultToName}` : ""}`;
   const asset = net === "mainnet" ? `${usd.toFixed(2)} USDC` : `${(usd / (solUsd || 1)).toFixed(4)} devnet SOL`;
 
@@ -104,9 +106,23 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
         {!example && (
           <div className={`mt-5 rounded-xl px-4 py-3 text-sm ${net === "mainnet" ? "bg-paper/10" : "bg-[#e0b04a]/20"}`}>
             {net === "mainnet" ? (
-              <>You are in <b>Real</b> mode: this sends real USDC on Solana mainnet. <button onClick={() => setNet("devnet")} className="underline">Switch to Test</button></>
+              isTestWallet ? (
+                <>You are using the <b>Nisab test wallet</b>, which only holds devnet SOL. <button onClick={() => setNet("devnet")} className="underline">Switch to Test</button> to pay with it, or connect your own wallet for Real.</>
+              ) : (
+                <>You are in <b>Real</b> mode: this sends real USDC on Solana mainnet. <button onClick={() => setNet("devnet")} className="underline">Switch to Test</button></>
+              )
             ) : (
-              <>You are in <b>Test</b> mode: this sends free devnet SOL, nothing real moves. Your wallet must be on devnet (Phantom: Settings → Developer Settings → Testnet Mode). Test SOL: <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className="underline">faucet.solana.com</a>. <button onClick={() => setNet("mainnet")} className="underline">Switch to Real</button></>
+              isTestWallet ? (
+                <>You are in <b>Test</b> mode with the <b>Nisab test wallet</b>: free devnet SOL, nothing real moves. <button onClick={() => setNet("mainnet")} className="underline">Switch to Real</button></>
+              ) : (
+                <>
+                  You are in <b>Test</b> mode: this sends free devnet SOL, nothing real moves. Your wallet must be on devnet (Phantom: Settings → Developer Settings → Testnet Mode). <button onClick={() => setNet("mainnet")} className="underline">Switch to Real</button>
+                  <span className="mt-2 flex flex-wrap items-center gap-2">
+                    No devnet wallet?
+                    <TestWalletButton className="rounded-full bg-paper px-3 py-1 text-xs font-medium text-ink" label="Use a free test wallet (one tap)" />
+                  </span>
+                </>
+              )
             )}
           </div>
         )}
@@ -136,7 +152,7 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
       <div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl bg-paper/5 p-5 md:p-6">
         {example ? (
           <Walkthrough step={walk} setStep={setWalk} usd={usd} cur={cur} to={to} toName={defaultToName} memo={memo}
-            onTryTest={() => { setNet("devnet"); onConnect("devnet"); }} onTryReal={() => { setNet("mainnet"); onConnect("mainnet"); }} />
+            onTryTest={() => { setNet("devnet"); onConnect("devnet"); }} onTryReal={() => { setNet("mainnet"); onConnect("mainnet"); }} onTestWallet={onTestWallet} />
         ) : state.kind === "done" ? (
           <div>
             <p className="font-serif text-2xl">Paid. Taqabbal Allahu minna wa minkum.</p>
@@ -185,9 +201,9 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
 }
 
 /** The payment, shown step by step with no wallet. Every value is the one a real payment would use. */
-function Walkthrough({ step, setStep, usd, cur, to, toName, memo, onTryTest, onTryReal }: {
+function Walkthrough({ step, setStep, usd, cur, to, toName, memo, onTryTest, onTryReal, onTestWallet }: {
   step: number; setStep: (n: number) => void; usd: number; cur: Currency; to: string; toName?: string; memo: string;
-  onTryTest: () => void; onTryReal: () => void;
+  onTryTest: () => void; onTryReal: () => void; onTestWallet?: () => void;
 }) {
   if (step === 0)
     return (
@@ -242,6 +258,11 @@ function Walkthrough({ step, setStep, usd, cur, to, toName, memo, onTryTest, onT
             <button onClick={onTryTest} className="rounded-full bg-[var(--gold)] px-4 py-2.5 text-sm font-medium text-ink hover:brightness-110">Test mode · free</button>
             <button onClick={onTryReal} className="rounded-full border border-paper/40 px-4 py-2.5 text-sm hover:bg-paper/10">Real · mainnet</button>
           </div>
+          {onTestWallet && (
+            <button onClick={onTestWallet} className="mt-2 w-full rounded-full border border-[var(--gold)] px-4 py-2.5 text-sm text-[var(--gold)] hover:bg-paper/10">
+              No wallet? Use a free test wallet
+            </button>
+          )}
           <p className="mt-2 text-xs text-paper/50">Test mode uses free devnet SOL: nothing real moves.</p>
         </div>
       )}

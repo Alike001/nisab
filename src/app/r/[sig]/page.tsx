@@ -49,6 +49,7 @@ async function Receipt({ params, searchParams }: PageProps<"/r/[sig]">) {
       <div className="mt-8 flex flex-wrap gap-3">
         <a href={explorer} target="_blank" rel="noreferrer" className="ink-btn rounded-full px-5 py-2.5 text-sm">View on Solana Explorer</a>
         <a href="/app" className="ghost-btn rounded-full px-5 py-2.5 text-sm">Weigh another wallet</a>
+        {r.to && isZakat && <a href={`/received/${r.to}?net=${net}`} className="ghost-btn rounded-full px-5 py-2.5 text-sm">All zakat to this wallet</a>}
       </div>
       <p className="mt-6 text-xs text-ink-2">Anyone can check this receipt: it is read live from the blockchain, not from our database. It shows the payment, never the payer&apos;s balance.</p>
     </div>

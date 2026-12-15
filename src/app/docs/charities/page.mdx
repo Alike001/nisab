@@ -11,6 +11,7 @@ Any mosque, zakat fund or charity with a Solana wallet can receive zakat through
    - **Donation link**: opens Nisab with your wallet already filled in as the recipient. Donors weigh their wallet and pay you.
    - **Blink**: a one-link payment page with pay buttons. Share it on X, WhatsApp or anywhere. Any Solana Action client can also read it.
    - **QR code**: download it as a PNG and print it for the mosque wall. Scanning opens the Blink.
+   - **Zakat received**: your own page listing every gift paid through Nisab: date in both calendars, amount, the donor's wallet (shortened) and a receipt. It's read live from Solana, so there's nothing to log into and you don't need to open your wallet.
 
 See a working test Blink at [/blink](/blink).
 
@@ -26,6 +27,12 @@ Every Blink payment carries the same zakat memo as the app, so the donor gets a 
 The Blink page also runs the spec checks a Blink client relies on (`actions.json`, action metadata, `X-Action-Version`, `X-Blockchain-Ids`, CORS) and shows them beside the card. It only renders Nisab's own actions, so it can't be used to sign someone else's transaction.
 
 A note on X: Blinks unfold inside the X feed only for people with a Blink-enabled wallet extension, and only for actions in a Blink registry. Dialect, which ran the main registry and dial.to, has paused its service, so the Nisab Blink page is the link to share.
+
+## Seeing who paid
+
+Open your **Zakat received** link (`/received/<your wallet>`). It shows this hijri year's total, the number of gifts, and each payment with its receipt. Switch between Real (USDC) and Test (devnet) at the top. Only payments carrying the Nisab zakat memo are listed, so other transfers to your wallet stay out of it.
+
+There is no fundraising goal or progress bar on purpose: zakat is an obligation each person works out for themselves, not a campaign.
 
 ## Before you share it
 

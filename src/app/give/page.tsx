@@ -27,6 +27,7 @@ export default function Give() {
   const payLink = `${origin}/app?${q}`;
   const actionUrl = `${origin}/api/actions/give?${q}`;
   const blink = `${origin}/blink?action=${encodeURIComponent(`solana-action:${actionUrl}`)}`;
+  const received = `${origin}/received/${wallet.trim()}?net=${test ? "devnet" : "mainnet"}&name=${encodeURIComponent(name.trim())}`;
 
   useEffect(() => {
     if (!ok) return setQr("");
@@ -81,6 +82,7 @@ export default function Give() {
             {[
               ["Donation page", payLink, "Opens Nisab with your wallet pre-filled as the recipient."],
               ["Blink (one-link payment)", blink, "Share it anywhere. Donors tap a button and sign once; \"Pay my exact zakat\" weighs their wallet first."],
+              ["Zakat received (your page)", received, "Every gift paid through Nisab, read live from Solana: who, how much, when. No need to open your wallet."],
               ["Action URL (for developers)", actionUrl, "Raw Solana Action endpoint, for any Blink client or wallet."],
             ].map(([label, url, hint]) => (
               <div key={label}>

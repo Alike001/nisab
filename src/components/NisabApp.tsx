@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { TEST_WALLET_NAME } from "@/lib/test-wallet";
+import MobileWalletHint from "./MobileWalletHint";
 import Scale from "./Scale";
 import Ledger from "./Ledger";
 import PayPanel from "./PayPanel";
@@ -32,15 +34,42 @@ function guessCurrency() {
   return LOCALE_CURRENCY[region] ?? "usd";
 }
 
+/** Several wallets as one person's wealth: the same token in two wallets becomes one ledger line. */
+function mergeReports(main: ScanReport | null, more: ScanReport[]): (ScanReport & { wallets?: string[] }) | null {
+  if (!main || main.example || !more.length) return main;
+  const all = [main, ...more];
+  const byMint = new Map<string, ScanReport["lines"][number]>();
+  for (const r of all)
+    for (const l of r.lines) {
+      const p = byMint.get(l.mint);
+      if (!p) byMint.set(l.mint, { ...l });
+      else Object.assign(p, { amount: p.amount + l.amount, marketUsd: p.marketUsd + l.marketUsd, honestUsd: p.honestUsd + l.honestUsd });
+    }
+  const lines = [...byMint.values()].sort((a, b) => b.marketUsd - a.marketUsd || b.amount - a.amount);
+  return {
+    ...main,
+    wallets: all.map((r) => r.address),
+    lines,
+    totals: {
+      marketUsd: lines.reduce((s, l) => s + l.marketUsd, 0),
+      honestUsd: lines.reduce((s, l) => s + l.honestUsd, 0),
+      unpricedCount: lines.filter((l) => l.status === "unpriced").length,
+      tokenCount: lines.length,
+    },
+  };
+}
+
 export default function NisabApp({ initialAddress, payTo, payToName, initialNet }: { initialAddress?: string; payTo?: string; payToName?: string; initialNet?: "devnet" }) {
-  const { publicKey } = useWallet();
+  const { publicKey, select, wallet } = useWallet();
   const { setVisible } = useWalletModal();
   const [rates, setRates] = useState<Rates | null>(null);
   const [currencyCode, setCurrencyCode] = useState("usd");
   const [standard, setStandard] = useState<Standard>("gold");
   const [valuation, setValuation] = useState<Valuation>("honest");
   const [addressInput, setAddressInput] = useState(initialAddress && initialAddress !== "example" ? initialAddress : "");
-  const [report, setReport] = useState<ScanReport | null>(null);
+  const [mainReport, setReport] = useState<ScanReport | null>(null);
+  const [extras, setExtras] = useState<{ addr: string; report: ScanReport | null; error?: string }[]>([]);
+  const [extraInput, setExtraInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
@@ -129,7 +158,50 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
       setVisible(true);
     }
   };
+  const startTestWallet = () => {
+    setNet("devnet");
+    if (publicKey && wallet?.adapter.name === TEST_WALLET_NAME) return weighMine("devnet");
+    wantWallet.current = true;
+    select(TEST_WALLET_NAME);
+  };
+  // Once the faucet tops up the test wallet, weigh it again so the new balance shows.
+  useEffect(() => {
+    const onFunded = (e: Event) => {
+      const addr = (e as CustomEvent<string>).detail;
+      setTarget((t) => (t && t.addr === addr ? { ...t, scroll: false } : t));
+    };
+    window.addEventListener("nisab-test-funded", onFunded);
+    return () => window.removeEventListener("nisab-test-funded", onFunded);
+  }, []);
   const tryExample = () => { setAddressInput(""); setTarget({ addr: "example", src: "example", scroll: true }); };
+
+  /* Other wallets the same person owns: zakat is on total wealth, so they are weighed together. */
+  const mainAddr = target?.addr;
+  useEffect(() => setExtras([]), [mainAddr]);
+  const fetchExtra = useCallback(async (addr: string, network: string) => {
+    try {
+      const r = await fetch(`/api/scan?address=${encodeURIComponent(addr)}&net=${network}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Scan failed");
+      setExtras((xs) => xs.map((x) => (x.addr === addr ? { addr, report: d } : x)));
+    } catch (e) {
+      setExtras((xs) => xs.map((x) => (x.addr === addr ? { addr, report: null, error: e instanceof Error ? e.message : "Scan failed" } : x)));
+    }
+  }, []);
+  const extrasRef = useRef(extras);
+  extrasRef.current = extras;
+  useEffect(() => {
+    extrasRef.current.forEach((x) => fetchExtra(x.addr, net));
+  }, [net, fetchExtra]);
+  const addExtra = () => {
+    const a = extraInput.trim();
+    if (!a) return;
+    if (a === mainAddr || extras.some((x) => x.addr === a)) return setExtraInput("");
+    setExtras((xs) => [...xs, { addr: a, report: null }]);
+    setExtraInput("");
+    fetchExtra(a, net);
+  };
+  const report = useMemo(() => mergeReports(mainReport, extras.map((x) => x.report).filter((r): r is ScanReport => !!r)), [mainReport, extras]);
 
   const cur: Currency = useMemo(
     () => rates?.currencies.find((c) => c.code === currencyCode) ?? { code: "usd", name: "US Dollar", usdPer: 1 },
@@ -161,7 +233,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
       />
 
       {/* ---------- hero ---------- */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-6 md:grid-cols-[1.15fr_1fr] md:pt-12">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-6 print:hidden md:grid-cols-[1.15fr_1fr] md:pt-12">
         <div className="rise min-w-0">
           <p className="mb-3 text-xs uppercase tracking-[.2em] text-gold">The scale · {hijri()}</p>
           <h1 className="font-serif text-[2.3rem] leading-[1.05] tracking-tight sm:text-5xl">
@@ -201,6 +273,8 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-2">
             <span>or</span>
             <button onClick={() => weighMine()} className="underline decoration-gold underline-offset-4 hover:text-ink">connect your wallet</button>
+            <span>or</span>
+            <button onClick={startTestWallet} className="underline decoration-gold underline-offset-4 hover:text-ink" title="A free devnet wallet in this browser, topped up with test SOL">use a free test wallet</button>
             <label className="flex min-w-0 items-center gap-2">
               <span className="shrink-0">currency</span>
               <select aria-label="Currency" value={currencyCode} onChange={(e) => setCurrencyCode(e.target.value)} className="select-pill min-w-0 max-w-[230px] cursor-pointer rounded-full border border-ink/25 bg-white/60 py-1.5 pl-3.5 text-sm text-ink outline-none hover:border-ink focus:border-ink">
@@ -210,6 +284,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
               </select>
             </label>
           </div>
+          <MobileWalletHint className="mt-4 max-w-xl" />
           {error && <p className="mt-4 rounded-lg border border-rust/40 bg-rust/5 px-4 py-3 text-sm text-rust">{error}</p>}
         </div>
         <div className="flex flex-col items-center">
@@ -230,6 +305,16 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
       {/* ---------- result ---------- */}
       {report && rates && (
         <section id="result" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-16">
+          {/* Only on paper: the statement header */}
+          <div className="mb-6 hidden border-b border-ink pb-4 print:block">
+            <p className="font-serif text-3xl">Nisab · Zakat statement</p>
+            <p className="mt-1 text-sm">{new Date(report.scannedAt).toUTCString().slice(0, 22)} UTC · {hijri(new Date(report.scannedAt))}{report.network === "devnet" ? " · test (devnet)" : ""}</p>
+            <p className="num mt-2 break-all text-xs">Wallets: {report.example ? "example wallet" : (report.wallets ?? [report.address]).join(", ")}</p>
+            <p className="mt-2 text-sm">
+              Nisab ({standard}, {standard === "gold" ? "85 g" : "595 g"}): {fmt(nisab)} · Tokens valued at {valuation === "honest" ? "what they could sell for" : "screen price"} · Net wealth {fmt(z.net)} · <b>Zakat due {fmt(z.due)}</b>
+            </p>
+            <p className="mt-1 text-xs">Prices: {report.source}. Nisab is a calculator, not a fatwa.</p>
+          </div>
           {report.example && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/50 bg-gold/10 px-5 py-3 text-sm">
               <p><b>Example wallet.</b> The holdings are made up; every price, liquidity figure and exit quote is live from CoinGecko and Solana right now. The Real / Test switch applies when you weigh your own wallet.</p>
@@ -250,12 +335,12 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
           <div className="rise grid gap-6 md:grid-cols-[1.3fr_1fr]">
             <div id="verdict" className="flex flex-col rounded-3xl border border-ink bg-white/50 p-6 shadow-[6px_6px_0_var(--ink)] md:p-7">
               <p className="text-xs uppercase tracking-[.2em] text-ink-2">
-                {report.example ? "Example wallet" : `${report.address.slice(0, 4)}…${report.address.slice(-4)}`} · weighed {new Date(report.scannedAt).toLocaleTimeString()}
+                {report.example ? "Example wallet" : report.wallets && report.wallets.length > 1 ? `${report.wallets.length} wallets together` : `${report.address.slice(0, 4)}…${report.address.slice(-4)}`} · weighed {new Date(report.scannedAt).toLocaleTimeString()}
               </p>
               {z.above ? (
                 <>
                   <p className="mt-4 font-serif text-2xl">Your zakat this year</p>
-                  <p className="num mt-1 text-5xl font-semibold tracking-tight text-green md:text-6xl">{fmt(dueShown)}</p>
+                  <p className="num mt-1 text-5xl font-semibold tracking-tight text-green md:text-6xl"><span className="print:hidden">{fmt(dueShown)}</span><span className="hidden print:inline">{fmt(z.due)}</span></p>
                   <p className="mt-3 text-ink-2">
                     2.5% of <b className="num text-ink">{fmt(z.net)}</b>, which is {z.ratio.toFixed(1)}× the nisab.
                   </p>
@@ -292,6 +377,9 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
                   </ul>
                 </>
               )}
+              <button onClick={() => window.print()} className="mt-4 self-start text-sm underline decoration-gold underline-offset-4 hover:text-ink print:hidden">
+                Save as a statement (PDF)
+              </button>
               <div className="flex-1" />
               {gap > 1 && valuation === "honest" && (
                 <div className="mt-6 rounded-2xl bg-paper-2 p-4 text-sm">
@@ -321,6 +409,28 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
                   hint="Honest value uses live liquidity: a $5k memecoin in a $3k pool isn't $5k of wealth." />
                 <Field label={`Cash, bank, gold held elsewhere (${cur.code.toUpperCase()})`} value={otherLocal} onChange={setOtherLocal} />
                 <Field label={`Debts due now (${cur.code.toUpperCase()})`} value={debtsLocal} onChange={setDebtsLocal} />
+                {!report.example && (
+                  <div>
+                    <span className="mb-1.5 block text-xs uppercase tracking-wider text-ink-2">Other wallets you own</span>
+                    <form className="flex gap-2 print:hidden" onSubmit={(e) => { e.preventDefault(); addExtra(); }}>
+                      <input value={extraInput} onChange={(e) => setExtraInput(e.target.value)} placeholder="Add another Solana address" spellCheck={false}
+                        className="num min-w-0 flex-1 rounded-xl border border-ink/30 bg-white/60 px-3 py-2 text-xs outline-none focus:border-ink" />
+                      <button disabled={!extraInput.trim()} className="ink-btn rounded-xl px-3 text-xs">Add</button>
+                    </form>
+                    {extras.length > 0 && (
+                      <ul className="mt-2 space-y-1.5">
+                        {extras.map((x) => (
+                          <li key={x.addr} className="flex items-center gap-2 rounded-lg bg-paper-2 px-3 py-1.5 text-xs">
+                            <span className="num flex-1">{x.addr.slice(0, 4)}…{x.addr.slice(-4)}</span>
+                            <span className={x.error ? "text-rust" : "text-ink-2"}>{x.error ? "couldn't read" : x.report ? fmt(x.report.totals.honestUsd) : "weighing…"}</span>
+                            <button aria-label="Remove wallet" onClick={() => setExtras((xs) => xs.filter((y) => y.addr !== x.addr))} className="text-ink-2 hover:text-rust">×</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <span className="mt-1 block text-xs text-ink-2">Zakat is on all your wealth, so wallets are weighed together against one nisab.</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -336,6 +446,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
             hijriYear={hijriYear()}
             example={!!report.example}
             onConnect={weighMine}
+            onTestWallet={startTestWallet}
           />
         </section>
       )}

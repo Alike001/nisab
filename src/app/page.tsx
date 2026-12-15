@@ -46,13 +46,14 @@ const FEATURES = [
   { t: "A reason for every number", d: "Each token is marked Sellable, Thin, No buyers or No market, with a plain sentence saying why." },
   { t: "Live gold and silver nisab", d: "Gold and silver prices from CoinGecko, turned into today's nisab. Switch between the gold and silver standard." },
   { t: "Your currency", d: "Naira, ringgit, rupiah, pound, riyal and 40+ more, from CoinGecko exchange rates. Guessed from your device, changeable." },
-  { t: "Your whole picture", d: "Staked SOL is counted too. Add cash or gold you hold elsewhere and subtract debts due now. Untick tokens that aren't yours to count." },
+  { t: "Your whole picture", d: "Weigh several wallets together against one nisab. Staked SOL is counted. Add cash or gold held elsewhere, subtract debts due now, untick what isn't yours." },
   { t: "Flags what scholars debate", d: "Tokens CoinGecko lists under gambling, interest-based lending or prediction markets get a note, so you can check before counting them." },
   { t: "Pay in one signature", d: "USDC goes from your wallet straight to the charity's. Nisab never holds funds or keys." },
   { t: "Receipts anyone can verify", d: "Every payment gets a public link read live from Solana. Its share card says “Zakat given”, never the amount or your balance." },
-  { t: "Links, Blinks and a QR for charities", d: "A mosque or fund makes a donation link, a Blink and a printable QR in 30 seconds. “Pay my exact zakat” weighs the donor's wallet first." },
+  { t: "Links, Blinks and a QR for charities", d: "A mosque or fund makes a donation link, a Blink and a printable QR in 30 seconds, plus a page listing every gift received, read live from Solana." },
   { t: "Hijri dates and a yearly reminder", d: "Dates in the Islamic calendar, and a Google or Apple calendar reminder one lunar year (hawl) after you pay." },
-  { t: "Test mode, everywhere", d: "Try the app, the payment and the Blink on Solana devnet with free test SOL. Nothing real moves until you switch to Real." },
+  { t: "Test mode, everywhere", d: "Try the app, the payment and the Blink on devnet. No test wallet? One tap gives you a free one with test SOL. Nothing real moves until you switch to Real." },
+  { t: "A statement for your records", d: "Save the result as a one-page PDF: date in both calendars, wallets, nisab, net wealth and zakat due." },
   { t: "On your phone", d: "Works in any mobile browser, installs to your home screen, and connects Android and Seeker wallets through Solana Mobile Wallet Adapter." },
 ];
 

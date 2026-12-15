@@ -4,6 +4,8 @@ import { Connection, Transaction } from "@solana/web3.js";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { RPC, type Net } from "@/lib/pay";
+import { TestWalletButton, useIsTestWallet } from "./TestWallet";
+import MobileWalletHint from "./MobileWalletHint";
 
 type ActionLink = { type?: string; label: string; href: string; parameters?: { name: string; label?: string; type?: string; required?: boolean }[] };
 type ActionMeta = { type: string; icon: string; title: string; description: string; label: string; links?: { actions: ActionLink[] }; message?: string };
@@ -18,6 +20,7 @@ const b64ToBytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0
  */
 export default function BlinkCard({ action }: { action: string }) {
   const { publicKey, signTransaction } = useWallet();
+  const isTestWallet = useIsTestWallet();
   const { setVisible } = useWalletModal();
   const [meta, setMeta] = useState<ActionMeta | null>(null);
   const [checks, setChecks] = useState<Check[]>([]);
@@ -65,6 +68,7 @@ export default function BlinkCard({ action }: { action: string }) {
 
   async function run(link: ActionLink) {
     if (!publicKey || !signTransaction) return setVisible(true);
+    if (isTestWallet && net === "mainnet") return setState({ kind: "error", msg: "The Nisab test wallet only holds devnet SOL. Connect your own wallet to pay for real." });
     let target = link.href;
     for (const p of link.parameters ?? []) {
       const v = (params[p.name] ?? "").trim();
@@ -157,6 +161,14 @@ export default function BlinkCard({ action }: { action: string }) {
       </div>
 
       <aside className="space-y-4 text-sm">
+        <MobileWalletHint />
+        {net === "devnet" && !publicKey && (
+          <div className="rounded-2xl border border-gold/60 bg-gold/10 p-4">
+            <p className="font-medium">No devnet wallet?</p>
+            <p className="mt-1 text-ink-2">Use a free test wallet that lives in this browser. It comes with test SOL. Nothing real moves.</p>
+            <TestWalletButton className="ink-btn mt-3 w-full rounded-full px-4 py-2 text-xs" label="Use a free test wallet" />
+          </div>
+        )}
         <div className="rounded-2xl border border-rule bg-white/50 p-4">
           <p className="text-xs uppercase tracking-wider text-ink-2">Blink checks</p>
           <ul className="mt-3 space-y-2">

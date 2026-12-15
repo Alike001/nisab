@@ -24,6 +24,9 @@ The key is only used on the server (`x-cg-demo-api-key` or `x-cg-pro-api-key`, s
 | `GET /blink?action=solana-action:<url>` | Blink page: renders one of Nisab's actions, runs the spec checks, signs and sends |
 | `GET /actions.json` | Action rules for Blink clients |
 | `GET /r/<signature>?net=…` | Receipt page, read live from Solana |
+| `GET /received/<wallet>?net=…&name=…` | Every Nisab zakat payment to a wallet, read live from Solana |
+| `GET /api/received?to=…&net=…` | The same as JSON |
+| `POST /api/faucet` | Devnet only: tops up the built-in test wallet (0.03 SOL, wallets under 0.02, 3 per hour) |
 | `GET /r/<signature>/opengraph-image` | Share card for a receipt: says "Zakat given", never the amount |
 | `POST /api/rpc` | Mainnet RPC proxy for the browser, limited to the calls the pay flow needs, so the RPC key stays private |
 
@@ -44,6 +47,7 @@ pnpm dev                     # http://localhost:3000
 | `SOLANA_RPC_URL` | Reading mainnet wallets (a free Helius key works; the public RPC is rate-limited) |
 | `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | Test mode |
 | `NEXT_PUBLIC_SITE_URL` | Absolute links in Blinks |
+| `TEST_FAUCET_SECRET` | Optional. Base64 secret key of a devnet wallet that funds the free test wallet (server-only, devnet only) |
 
 ## Security
 

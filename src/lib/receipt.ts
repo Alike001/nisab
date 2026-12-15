@@ -1,20 +1,24 @@
 import "server-only";
-import { Connection, LAMPORTS_PER_SOL, type ParsedInstruction, type PartiallyDecodedInstruction } from "@solana/web3.js";
+import { Connection, LAMPORTS_PER_SOL, type ParsedInstruction, type ParsedTransactionWithMeta, type PartiallyDecodedInstruction } from "@solana/web3.js";
 
 export type Receipt = {
   sig: string; net: "mainnet" | "devnet"; ok: boolean; memo: string | null; from: string | null; to: string | null;
   amount: number | null; asset: "USDC" | "SOL" | null; time: number | null; slot: number;
 };
 
-const RPC = {
+export const RECEIPT_RPC = {
   mainnet: process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com",
   devnet: process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
 };
 
 export async function readReceipt(sig: string, net: "mainnet" | "devnet"): Promise<Receipt | null> {
-  const conn = new Connection(RPC[net], "confirmed");
+  const conn = new Connection(RECEIPT_RPC[net], "confirmed");
   const tx = await conn.getParsedTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
   if (!tx) return null;
+  return parseReceipt(sig, net, tx);
+}
+
+export function parseReceipt(sig: string, net: "mainnet" | "devnet", tx: ParsedTransactionWithMeta): Receipt {
   const r: Receipt = { sig, net, ok: !tx.meta?.err, memo: null, from: tx.transaction.message.accountKeys[0]?.pubkey.toBase58() ?? null, to: null, amount: null, asset: null, time: tx.blockTime ?? null, slot: tx.slot };
   for (const ix of tx.transaction.message.instructions as (ParsedInstruction | PartiallyDecodedInstruction)[]) {
     if (!("parsed" in ix)) continue;
