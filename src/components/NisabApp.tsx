@@ -101,7 +101,7 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
   const solUsd = report?.lines.find((l) => l.symbol === "SOL")?.priceUsd ?? 0;
 
   return (
-    <div className="relative z-10">
+    <div className="relative z-10 overflow-x-clip">
       {/* ---------- header ---------- */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <a href="/" className="flex items-baseline gap-2">
@@ -119,12 +119,12 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
 
       {/* ---------- hero ---------- */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-6 md:grid-cols-[1.15fr_1fr] md:pt-12">
-        <div className="rise">
+        <div className="rise min-w-0">
           <p className="mb-4 text-xs uppercase tracking-[.2em] text-gold">Ramadan 1448 begins around 8 Feb 2027</p>
-          <h1 className="font-serif text-5xl leading-[1.02] tracking-tight md:text-7xl">
+          <h1 className="font-serif text-[2.6rem] leading-[1.02] tracking-tight sm:text-5xl md:text-7xl">
             What does your wallet <em className="text-green">really</em> owe?
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-2 sm:text-lg">
             Zakat is 2.5% of the wealth you hold above the <b className="text-ink">nisab</b>, the value of 85&nbsp;g of gold. Your wallet app shows you
             screen prices. Nisab prices every token with CoinGecko and counts <b className="text-ink">only what you could actually sell</b>. Then you pay in one tap.
           </p>
@@ -158,10 +158,9 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-2">
             <span>or</span>
             <button onClick={() => setVisible(true)} className="underline decoration-gold underline-offset-4 hover:text-ink">connect your wallet</button>
-            <span>·</span>
-            <label className="flex items-center gap-2">
-              show amounts in
-              <select value={currencyCode} onChange={(e) => setCurrencyCode(e.target.value)} className="rounded-md border border-ink/20 bg-white/60 px-2 py-1 text-ink">
+            <label className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0">currency</span>
+              <select value={currencyCode} onChange={(e) => setCurrencyCode(e.target.value)} className="min-w-0 max-w-[220px] rounded-md border border-ink/20 bg-white/60 px-2 py-1 text-ink">
                 {(rates?.currencies ?? [{ code: "usd", name: "US Dollar", usdPer: 1 }]).map((c) => (
                   <option key={c.code} value={c.code}>{c.code.toUpperCase()} · {c.name}</option>
                 ))}
