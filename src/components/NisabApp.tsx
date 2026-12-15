@@ -32,7 +32,7 @@ function guessCurrency() {
   return LOCALE_CURRENCY[region] ?? "usd";
 }
 
-export default function NisabApp({ initialAddress, payTo, payToName }: { initialAddress?: string; payTo?: string; payToName?: string }) {
+export default function NisabApp({ initialAddress, payTo, payToName, initialNet }: { initialAddress?: string; payTo?: string; payToName?: string; initialNet?: "devnet" }) {
   const { publicKey } = useWallet();
   const { setVisible } = useWalletModal();
   const [rates, setRates] = useState<Rates | null>(null);
@@ -48,6 +48,8 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
   const [debtsLocal, setDebtsLocal] = useState("");
   const [tour, setTour] = useState(false);
   const { net, setNet } = useNetwork();
+  // A charity's test link (?net=devnet) opens the app in Test mode.
+  useEffect(() => { if (initialNet) setNet(initialNet); }, [initialNet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* What is on the scale. src says who asked for it; scroll only when a person clicked. */
   type Target = { addr: string; src: "url" | "wallet" | "typed" | "example"; scroll: boolean };

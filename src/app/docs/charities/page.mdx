@@ -6,18 +6,26 @@ Any mosque, zakat fund or charity with a Solana wallet can receive zakat through
 
 1. Open [/give](/give).
 2. Enter your organisation's name and its Solana wallet address.
-3. Copy what you need:
+3. Pick **Real** (USDC on mainnet) or **Test** (free devnet SOL, to try it first).
+4. Copy what you need:
    - **Donation link**: opens Nisab with your wallet already filled in as the recipient. Donors weigh their wallet and pay you.
-   - **Blink**: a Solana Action that shows pay buttons right inside X (Twitter) and Blink-aware wallets.
+   - **Blink**: a one-link payment page with pay buttons. Share it on X, WhatsApp or anywhere. Any Solana Action client can also read it.
+   - **QR code**: download it as a PNG and print it for the mosque wall. Scanning opens the Blink.
+
+See a working test Blink at [/blink](/blink).
 
 ## The Blink
 
 The Blink offers four buttons:
 
 - **Pay my exact zakat**: Nisab scans the donor's wallet on the server, values it honestly, works out 2.5% against today's gold nisab, and builds the USDC payment. If the donor is below the nisab, it says so and nothing is charged.
-- **$25**, **$100** and a custom amount.
+- **$25**, **$100** and a custom amount (test Blinks offer $1 and $5, paid in devnet SOL).
 
 Every Blink payment carries the same zakat memo as the app, so the donor gets a verifiable receipt.
+
+The Blink page also runs the spec checks a Blink client relies on (`actions.json`, action metadata, `X-Action-Version`, `X-Blockchain-Ids`, CORS) and shows them beside the card. It only renders Nisab's own actions, so it can't be used to sign someone else's transaction.
+
+A note on X: Blinks unfold inside the X feed only for people with a Blink-enabled wallet extension, and only for actions in a Blink registry. Dialect, which ran the main registry and dial.to, has paused its service, so the Nisab Blink page is the link to share.
 
 ## Before you share it
 

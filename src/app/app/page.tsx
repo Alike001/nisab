@@ -10,7 +10,7 @@ async function App({ searchParams }: { searchParams: PageProps<"/app">["searchPa
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   return (
     <Providers>
-      <NisabApp initialAddress={one(sp.wallet)} payTo={one(sp.to)} payToName={one(sp.name)} />
+      <NisabApp initialAddress={one(sp.wallet)} payTo={one(sp.to)} payToName={one(sp.name)} initialNet={one(sp.net) === "devnet" ? "devnet" : undefined} />
     </Providers>
   );
 }

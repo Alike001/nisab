@@ -52,3 +52,25 @@ export async function walletHoldings(owner: string, net: "mainnet" | "devnet" = 
   }
   return [...byMint.values()];
 }
+
+const STAKE_PROGRAM = new PublicKey("Stake11111111111111111111111111111111111111");
+
+/**
+ * Native staked SOL the wallet controls: stake accounts whose withdraw authority is this wallet.
+ * Stake account layout: 4-byte state, 8-byte rent reserve, staker (offset 12), withdrawer (offset 44).
+ */
+export async function stakedSol(owner: string): Promise<{ sol: number; accounts: number }> {
+  try {
+    const accs = await Promise.race([
+      mainnetConn.getProgramAccounts(STAKE_PROGRAM, {
+        dataSlice: { offset: 0, length: 0 },
+        filters: [{ dataSize: 200 }, { memcmp: { offset: 44, bytes: owner } }],
+      }),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000)),
+    ]);
+    const lamports = accs.reduce((s, a) => s + a.account.lamports, 0);
+    return { sol: lamports / LAMPORTS_PER_SOL, accounts: accs.length };
+  } catch {
+    return { sol: 0, accounts: 0 };
+  }
+}

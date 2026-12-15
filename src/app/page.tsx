@@ -46,13 +46,14 @@ const FEATURES = [
   { t: "A reason for every number", d: "Each token is marked Sellable, Thin, No buyers or No market, with a plain sentence saying why." },
   { t: "Live gold and silver nisab", d: "Gold and silver prices from CoinGecko, turned into today's nisab. Switch between the gold and silver standard." },
   { t: "Your currency", d: "Naira, ringgit, rupiah, pound, riyal and 40+ more, from CoinGecko exchange rates. Guessed from your device, changeable." },
-  { t: "Your whole picture", d: "Add cash or gold you hold elsewhere and subtract debts due now. Untick tokens that aren't yours to count." },
+  { t: "Your whole picture", d: "Staked SOL is counted too. Add cash or gold you hold elsewhere and subtract debts due now. Untick tokens that aren't yours to count." },
   { t: "Flags what scholars debate", d: "Tokens CoinGecko lists under gambling, interest-based lending or prediction markets get a note, so you can check before counting them." },
   { t: "Pay in one signature", d: "USDC goes from your wallet straight to the charity's. Nisab never holds funds or keys." },
-  { t: "Receipts anyone can verify", d: "Every payment gets a public link read live from Solana. It shows the payment and the zakat memo, never your balance." },
-  { t: "Links and Blinks for charities", d: "A mosque or fund makes a donation link in 30 seconds. As a Solana Blink, “Pay my exact zakat” works inside X and any Blink-aware wallet." },
-  { t: "Hijri dates and a yearly reminder", d: "Dates in the Islamic calendar, and a calendar reminder one lunar year (hawl) after you pay." },
-  { t: "Test mode", d: "Try every step on Solana devnet with free test SOL. Nothing real moves until you switch to Real." },
+  { t: "Receipts anyone can verify", d: "Every payment gets a public link read live from Solana. Its share card says “Zakat given”, never the amount or your balance." },
+  { t: "Links, Blinks and a QR for charities", d: "A mosque or fund makes a donation link, a Blink and a printable QR in 30 seconds. “Pay my exact zakat” weighs the donor's wallet first." },
+  { t: "Hijri dates and a yearly reminder", d: "Dates in the Islamic calendar, and a Google or Apple calendar reminder one lunar year (hawl) after you pay." },
+  { t: "Test mode, everywhere", d: "Try the app, the payment and the Blink on Solana devnet with free test SOL. Nothing real moves until you switch to Real." },
+  { t: "On your phone", d: "Works in any mobile browser, installs to your home screen, and connects Android and Seeker wallets through Solana Mobile Wallet Adapter." },
 ];
 
 const FAQ = [
@@ -212,7 +213,7 @@ export default function Landing() {
         <div className="grid gap-5 md:grid-cols-3">
           {[
             { t: "For holders", d: "Know your number before Ramadan. Pay it, keep the receipt, get reminded next year.", cta: "Weigh a wallet", href: "/app" },
-            { t: "For mosques and charities", d: "Paste your wallet, get a donation link and a Blink. Every gift lands directly in your wallet with a zakat memo.", cta: "Make a link", href: "/give" },
+            { t: "For mosques and charities", d: "Paste your wallet, get a donation link, a Blink and a QR for the wall. Every gift lands directly in your wallet with a zakat memo.", cta: "Make a link", href: "/give" },
             { t: "For developers", d: "Open source. The scan, valuation and Blink endpoints are documented and easy to reuse.", cta: "Read the docs", href: "/docs" },
           ].map((c) => (
             <div key={c.t} className="flex flex-col rounded-2xl border border-rule bg-white/30 p-6">

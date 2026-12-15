@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "Zakat for crypto, done honestly. Nisab reads your Solana wallet, prices every token with CoinGecko, counts only what you could actually sell, and lets you pay in one tap.",
   openGraph: { title: "Nisab: what your Solana wallet really owes", description: "Zakat for crypto, valued honestly. Powered by CoinGecko + Solana." },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Nisab", statusBarStyle: "default" },
+  icons: { apple: "/icon-192.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

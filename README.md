@@ -36,13 +36,16 @@ Nisab reads every token in a Solana wallet, prices each one with CoinGecko's on-
 - **Example wallet with no wallet needed**: made-up holdings with live prices, a 3-step guide, and a walk-through of the payment.
 - **Honest valuation**: every token is marked Sellable, Thin, No buyers or No market, with a one-line reason.
 - **Live nisab**: gold and silver from CoinGecko, in 45+ currencies (naira, ringgit, rupiah, pound, riyal…).
-- **Your whole picture**: gold or silver standard, savings held elsewhere, debts, untick tokens that aren't yours.
+- **Your whole picture**: native staked SOL is counted, plus gold or silver standard, savings held elsewhere, debts, and untick tokens that aren't yours.
 - **Flags tokens scholars debate**: tokens CoinGecko lists under gambling, interest-based lending or prediction markets get a note.
 - **One-signature payment**: USDC to the charity's wallet, plus a memo. Nisab never holds funds or keys.
-- **Verifiable receipts** at `/r/<signature>`, read live from Solana.
-- **Charity links and a Solana Blink**: "Pay my exact zakat" scans the donor's wallet and builds the right payment, inside X or any Blink-aware wallet.
-- **Test / Real switch**: try everything on devnet with free test SOL. Nothing real moves until you switch.
-- **Hijri dates and a hawl reminder**: a calendar file for one lunar year after you pay.
+- **Verifiable receipts** at `/r/<signature>`, read live from Solana, with a share card that says "Zakat given · 1448 AH" and never shows the amount.
+- **Quiet by design**: Nisab never posts your gift. After paying you copy the receipt for your records, or share Nisab itself (no amount) to help others give.
+- **Charity links, Blinks and a QR**: a mosque makes a donation link, a Blink page and a printable QR at [/give](https://nisab-kappa.vercel.app/give). "Pay my exact zakat" scans the donor's wallet and builds the right payment.
+- **Our own Blink page** at [/blink](https://nisab-kappa.vercel.app/blink): renders the Solana Action, runs the spec checks (actions.json, metadata, `X-Action-Version`, `X-Blockchain-Ids`, CORS), signs and sends. It works without dial.to, which Dialect has paused.
+- **Test / Real switch everywhere**: the app, the payment, charity links and Blinks all run on devnet with free test SOL. Nothing real moves until you switch.
+- **Hijri dates and a hawl reminder**: Google Calendar or Apple/Outlook (.ics), one lunar year after you pay.
+- **On your phone**: responsive down to 360 px, installs to the home screen, and connects Android and Seeker wallets through Solana Mobile Wallet Adapter.
 - **Docs** written in MDX at [/docs](https://nisab-kappa.vercel.app/docs).
 
 ## How to test it
@@ -50,15 +53,18 @@ Nisab reads every token in a Solana wallet, prices each one with CoinGecko's on-
 1. **No wallet**: open the [example](https://nisab-kappa.vercel.app/app?wallet=example), follow the guide, press **Walk through the payment**.
 2. **Any wallet, read-only**: paste a Solana address into the [app](https://nisab-kappa.vercel.app/app).
 3. **Test payment**: in Phantom, Settings → Developer Settings → Testnet Mode (devnet). Get free SOL at [faucet.solana.com](https://faucet.solana.com). In Nisab, switch the header to **Test**, connect, and pay.
-4. **Blink**: open [this Blink on dial.to](https://dial.to/?action=solana-action:https://nisab-kappa.vercel.app/api/actions/give?to=9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ%26name=Test%20Fund).
+4. **Blink**: open the [test Blink](https://nisab-kappa.vercel.app/blink) with your wallet on devnet and press **$1**. Or make your own at [/give](https://nisab-kappa.vercel.app/give) (choose **Test**), then open its Blink link.
+5. **Staked SOL**: weigh [this staking wallet](https://nisab-kappa.vercel.app/app?wallet=HMY86WoQJUvvgGa4UrketVDFPZdK8gZy5BRorUh4jgTB): it holds almost no liquid SOL, and Nisab finds its stake account.
 
 ## On-chain evidence
 
 | What | Link |
 | --- | --- |
 | Live mainnet read of a 150-token wallet | [Scan result](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY) |
-| Zakat payment made through the app (devnet, wallet-signed in Phantom) | [Nisab receipt](https://nisab-kappa.vercel.app/r/2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK?cluster=devnet) |
-| Blink action metadata | [/api/actions/give](https://nisab-kappa.vercel.app/api/actions/give?to=9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ&name=Test%20Fund) |
+| Zakat payment made through the app (devnet, signed in Phantom), memo `Nisab zakat 1448 AH · $1.00 · to Nisab test fund (devnet)` | [Nisab receipt](https://nisab-kappa.vercel.app/r/4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY?cluster=devnet) |
+| Earlier payment from the same wallet | [Nisab receipt](https://nisab-kappa.vercel.app/r/2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK?cluster=devnet) |
+| Receipt share card (no amount shown) | [opengraph-image](https://nisab-kappa.vercel.app/r/4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY/opengraph-image) |
+| Blink action metadata, mainnet and devnet | [mainnet](https://nisab-kappa.vercel.app/api/actions/give?to=9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ&name=Test%20Fund) · [devnet](https://nisab-kappa.vercel.app/api/actions/give?to=9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ&name=Test%20Fund&net=devnet) · [rendered](https://nisab-kappa.vercel.app/blink) |
 
 ## Quick start
 
@@ -97,8 +103,8 @@ The key never leaves the server. Responses are cached in memory (rates 5 min, to
 | --- | --- |
 | Market data | **CoinGecko API** (on-chain DEX data, exchange rates, categories) |
 | Chain | **Solana**: web3.js, SPL Token + Token-2022, Memo program, USDC |
-| Wallets | Solana Wallet Adapter (Wallet Standard: Phantom, Solflare, Backpack…) |
-| Blinks | `@solana/actions` |
+| Wallets | Solana Wallet Adapter (Wallet Standard: Phantom, Solflare, Backpack…; Mobile Wallet Adapter on Android) |
+| Blinks | `@solana/actions`, plus our own Blink page |
 | Exit quotes | Jupiter quote API |
 | App | Next.js 16 (App Router), React 19, Tailwind CSS 4, TypeScript, MDX |
 | Hosting | Vercel |
@@ -115,6 +121,7 @@ The key never leaves the server. Responses are cached in memory (rates 5 min, to
 │ Wallet signs tx ─────┼──┐          │  4. status + reason      │◄─────────►│ Jupiter         │
 └──────────────────────┘  │          ├──────────────────────────┤           └─────────────────┘
                           │          │ /api/actions/give (Blink)│
+                          │          │ /blink (Blink page)      │
                           │          │ /api/rpc (keyed proxy)   │
                           │          └──────────────────────────┘
                           ▼
@@ -127,15 +134,19 @@ The server only reads and quotes. The zakat maths (nisab, debts, gold or silver)
 
 - **Consumer Apps**: a real yearly need for a large audience, made into one answer and one tap, usable on any phone with no sign-up.
 - **CoinGecko API**: load-bearing, not decorative. On-chain long-tail prices and liquidity decide the honest value; exchange rates give the nisab and local currency; categories drive the review flags.
-- **Solana**: wallet reads across SPL and Token-2022, USDC payments with the Memo program as the zakat record, verifiable receipts, and a Blink for charities.
+- **Solana**: wallet reads across SPL, Token-2022 and native stake accounts, USDC payments with the Memo program as the zakat record, verifiable receipts, and Blinks for charities on mainnet and devnet.
 
 ## Roadmap
 
-- Read staked SOL, liquid-staking tokens and LP positions directly.
-- Charity directory with verified zakat-eligible wallets.
+Shipped during the hackathon from the first roadmap: native staked SOL, Blinks that work without dial.to, a test (devnet) Blink, charity QR codes, and the mobile install with Mobile Wallet Adapter.
+
+Next:
+
+- LP positions and lending deposits read straight from the protocols.
+- Charity directory with verified zakat-eligible wallets (verification needs real organisations, so it isn't faked here).
 - Hawl tracking: remember the date your wealth first crossed the nisab, from wallet history.
+- Several wallets weighed together as one person's wealth.
 - Other chains through CoinGecko's on-chain networks (Base, BNB Chain).
-- A Seeker / Solana Mobile build.
 
 ## Team
 

@@ -37,7 +37,8 @@ For the biggest positions, Nisab reads the token's CoinGecko categories. If one 
 
 ## What isn't counted yet
 
-- Staked SOL, liquid-staking positions held in protocols, LP positions and lending deposits are not read. Add them under **held elsewhere**.
+- Native staked SOL **is** counted: every stake account the wallet can withdraw from, at the SOL price (unstaking takes about two days). Liquid-staking tokens such as JitoSOL and mSOL are ordinary tokens and are priced like any other.
+- LP positions and lending deposits held inside protocols are not read. Add them under **held elsewhere**.
 - NFTs are not counted.
 - Only Solana wallets.
 

@@ -1,5 +1,5 @@
 import "server-only";
-import { walletHoldings, WSOL, type Holding } from "./solana-read";
+import { walletHoldings, stakedSol, WSOL, type Holding } from "./solana-read";
 import { solanaTokens, coinCategories, exchangeRates, cg, DATA_SOURCE, type OnchainToken } from "./coingecko";
 import { exitQuoteUsd, USDC } from "./jupiter";
 import type { Currency, Metals } from "./zakat";
@@ -76,8 +76,9 @@ export async function scanWallet(address: string, net: "mainnet" | "devnet" = "m
     const sol = (await walletHoldings(address, "devnet")).filter((h) => h.mint === WSOL);
     return { ...(await scanHoldings(address, sol)), network: "devnet" };
   }
-  const holdings = (await walletHoldings(address)).slice(0, 150);
-  return scanHoldings(address, holdings);
+  const [all, stake] = await Promise.all([walletHoldings(address), stakedSol(address)]);
+  const holdings = all.slice(0, 150);
+  return scanHoldings(address, holdings, undefined, stake);
 }
 
 /* ---------- example wallet: made-up holdings, real live prices ---------- */
@@ -123,8 +124,17 @@ export async function scanExample(): Promise<ScanReport> {
   return report;
 }
 
-async function scanHoldings(address: string, holdings: Holding[], known?: Map<string, OnchainToken>): Promise<ScanReport> {
-  const meta = known ?? (await solanaTokens(holdings.map((h) => h.mint)));
+export const STAKE_LINE = "stake";
+
+async function scanHoldings(
+  address: string,
+  holdings: Holding[],
+  known?: Map<string, OnchainToken>,
+  stake: { sol: number; accounts: number } = { sol: 0, accounts: 0 },
+): Promise<ScanReport> {
+  const mints = holdings.map((h) => h.mint);
+  if (stake.sol > 0 && !mints.includes(WSOL)) mints.push(WSOL);
+  const meta = known ?? (await solanaTokens(mints));
   const now = Date.now() / 1000;
 
   const lines: TokenLine[] = holdings.map((h) => {
@@ -192,6 +202,21 @@ async function scanHoldings(address: string, holdings: Holding[], known?: Map<st
       l.status = "thin";
       l.note ||= `Selling it all would move the price: you'd get ${Math.round((1 - haircut) * 100)}% of the screen value.`;
     } else l.note ||= "Deep enough to sell at about the screen price.";
+  }
+
+  // Native staked SOL: still the owner's wealth. Unstaking takes about one epoch (2–3 days), then it sells like SOL.
+  const solPrice = Number(meta.get(WSOL)?.price_usd ?? 0);
+  if (stake.sol > 0 && solPrice) {
+    const solLine = lines.find((l) => l.mint === WSOL);
+    const usd = stake.sol * solPrice;
+    const ratio = solLine && solLine.marketUsd > 0 ? Math.min(1, solLine.honestUsd / solLine.marketUsd) : 1;
+    lines.push({
+      mint: STAKE_LINE, symbol: "Staked SOL", name: `Native stake · ${stake.accounts} account${stake.accounts === 1 ? "" : "s"}`,
+      image: solLine?.image ?? meta.get(WSOL)?.image_url ?? null, amount: stake.sol, priceUsd: solPrice, marketUsd: usd,
+      honestUsd: usd * ratio, honestSource: solLine?.honestSource === "jupiter" ? "jupiter" : "liquidity", liquidityUsd: null, impactPct: null,
+      lastTradeDaysAgo: 0, status: "liquid", note: "Staked SOL is still yours: unstake (about 2 days) and it sells like SOL. Counted at the SOL price.",
+      categories: [], review: null, coingeckoId: "solana",
+    });
   }
 
   // Category check on the biggest non-stable positions.

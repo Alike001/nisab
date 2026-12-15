@@ -19,10 +19,12 @@ The key is only used on the server (`x-cg-demo-api-key` or `x-cg-pro-api-key`, s
 | --- | --- |
 | `GET /api/scan?address=…&net=mainnet\|devnet` | Full valuation report for a wallet. `address=example` returns the example wallet. |
 | `GET /api/rates` | Currencies and metal prices |
-| `GET /api/actions/give?to=…&name=…` | Solana Action (Blink) metadata |
-| `POST /api/actions/give?to=…&name=…&amount=auto\|<usd>` | Builds the zakat transaction for `{ "account": "<payer>" }` |
+| `GET /api/actions/give?to=…&name=…[&net=devnet]` | Solana Action (Blink) metadata. `net=devnet` makes a test Blink paid in devnet SOL |
+| `POST /api/actions/give?to=…&name=…&amount=auto\|<usd>[&net=devnet]` | Builds the zakat transaction for `{ "account": "<payer>" }` |
+| `GET /blink?action=solana-action:<url>` | Blink page: renders one of Nisab's actions, runs the spec checks, signs and sends |
 | `GET /actions.json` | Action rules for Blink clients |
 | `GET /r/<signature>?net=…` | Receipt page, read live from Solana |
+| `GET /r/<signature>/opengraph-image` | Share card for a receipt: says "Zakat given", never the amount |
 | `POST /api/rpc` | Mainnet RPC proxy for the browser, limited to the calls the pay flow needs, so the RPC key stays private |
 
 ## Run it locally

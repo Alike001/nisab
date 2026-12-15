@@ -7,7 +7,7 @@ import { formatMoney, hijri, nextHawl, type Currency } from "@/lib/zakat";
 import { useNetwork } from "./Network";
 
 /** A real devnet payment made through this app, shown at the end of the example walk-through. */
-const SAMPLE_RECEIPT = process.env.NEXT_PUBLIC_SAMPLE_RECEIPT || "2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK";
+const SAMPLE_RECEIPT = process.env.NEXT_PUBLIC_SAMPLE_RECEIPT || "4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY";
 
 function validKey(s: string) {
   try {
@@ -67,14 +67,21 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
     }
   }
 
+  const [copied, setCopied] = useState(false);
+  const due = nextHawl();
+  const ymd = due.toISOString().slice(0, 10).replace(/-/g, "");
+  const ymdNext = new Date(due.getTime() + 86400000).toISOString().slice(0, 10).replace(/-/g, "");
+  const reminderText = `One lunar year (hawl) has passed since your last zakat (${hijri()}). Weigh your wallet again at today's prices: `;
+  const googleCal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Zakat is due again (Nisab)")}&dates=${ymd}/${ymdNext}&details=${encodeURIComponent(reminderText + (typeof window === "undefined" ? "" : window.location.origin + "/app"))}`;
+
   function reminder() {
-    const d = nextHawl();
+    const d = due;
     const ymd = d.toISOString().slice(0, 10).replace(/-/g, "");
     const ics = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nisab//EN", "BEGIN:VEVENT",
       `UID:${Date.now()}@nisab`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `DTSTART;VALUE=DATE:${ymd}`, "SUMMARY:Zakat is due again: weigh your wallet with Nisab",
-      `DESCRIPTION:One lunar year (hawl) since your last zakat (${hijri()}). Open Nisab to recalculate at today's prices.`,
+      `DESCRIPTION:${reminderText}${window.location.origin}/app`,
       "BEGIN:VALARM", "TRIGGER:-P3D", "ACTION:DISPLAY", "DESCRIPTION:Zakat due in 3 days", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR",
     ].join("\r\n");
@@ -133,14 +140,19 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
         ) : state.kind === "done" ? (
           <div>
             <p className="font-serif text-2xl">Paid. Taqabbal Allahu minna wa minkum.</p>
-            <p className="mt-2 text-sm text-paper/70">Your zakat is on-chain with a memo. Share the receipt, not your wallet balance.</p>
+            <p className="mt-2 text-sm text-paper/70">Your zakat is on-chain with a memo. Keep the receipt for your records, or send it to the charity as proof.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <a href={receiptUrl} className="rounded-full bg-paper px-5 py-2.5 text-sm font-medium text-ink">Open receipt</a>
-              <a target="_blank" rel="noreferrer" className="rounded-full border border-paper/40 px-5 py-2.5 text-sm"
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("I paid my zakat on Solana with Nisab: valued honestly, receipt on-chain.")}&url=${encodeURIComponent(location.origin + receiptUrl)}`}>
-                Share
-              </a>
+              <button onClick={() => { navigator.clipboard.writeText(location.origin + receiptUrl); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
+                className="rounded-full border border-paper/40 px-5 py-2.5 text-sm">{copied ? "Copied" : "Copy receipt link"}</button>
             </div>
+            <p className="mt-5 border-t border-paper/15 pt-4 text-xs text-paper/60">
+              Giving quietly is best, so we never share your gift for you. Want to help others give?{" "}
+              <a target="_blank" rel="noreferrer" className="underline"
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent("Not sure what zakat you owe on your crypto? Nisab weighs a Solana wallet at what it could actually sell for, not the screen price, and lets you pay a charity in one signature.")}&url=${encodeURIComponent(location.origin)}`}>
+                Share Nisab, not your gift
+              </a>.
+            </p>
           </div>
         ) : (
           <div>
@@ -157,9 +169,15 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
               {!publicKey ? "Connect wallet to pay" : state.kind === "busy" ? "Working…" : net === "devnet" ? "Pay (test, devnet)" : "Pay zakat in USDC"}
             </button>
           )}
-          <button onClick={reminder} className="rounded-full border border-paper/30 px-6 py-2.5 text-sm hover:bg-paper/10">
-            Remind me in one lunar year ({nextHawl().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })})
-          </button>
+          <div className="rounded-2xl border border-paper/20 p-3">
+            <p className="text-xs text-paper/60">
+              Remind me in one lunar year · <span className="text-paper">{due.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
+            </p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <a href={googleCal} target="_blank" rel="noreferrer" className="rounded-full border border-paper/30 px-3 py-2 text-center text-xs hover:bg-paper/10">Google Calendar</a>
+              <button onClick={reminder} className="rounded-full border border-paper/30 px-3 py-2 text-xs hover:bg-paper/10">Apple / Outlook (.ics)</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
