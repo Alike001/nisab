@@ -1,0 +1,50 @@
+# Developers and API
+
+Nisab is open source: [github.com/Alike001/nisab](https://github.com/Alike001/nisab). It's a Next.js 16 app with no database. All endpoints below are public and read-only, except the Blink, which only builds unsigned transactions.
+
+## How the CoinGecko API is used
+
+| Endpoint | What Nisab uses it for |
+| --- | --- |
+| `/onchain/networks/solana/tokens/multi/{addresses}` | Price, pool reserve, last trade, logo and CoinGecko id for every token in a wallet, batched |
+| `/exchange_rates` | Gold and silver prices for the nisab, and 45+ fiat currencies |
+| `/coins/{id}` | Categories, to flag gambling, lending and prediction-market tokens |
+| `/onchain/networks/solana/trending_pools` | Picks a real thin-liquidity token for the example wallet |
+
+The key is only used on the server (`x-cg-demo-api-key` or `x-cg-pro-api-key`, set by `COINGECKO_PLAN`). Responses are cached in memory: rates for 5 minutes, token data for 1 minute, categories for a day. If CoinGecko fails, the last good answer is served.
+
+## Endpoints
+
+| Route | Does |
+| --- | --- |
+| `GET /api/scan?address=…&net=mainnet\|devnet` | Full valuation report for a wallet. `address=example` returns the example wallet. |
+| `GET /api/rates` | Currencies and metal prices |
+| `GET /api/actions/give?to=…&name=…` | Solana Action (Blink) metadata |
+| `POST /api/actions/give?to=…&name=…&amount=auto\|<usd>` | Builds the zakat transaction for `{ "account": "<payer>" }` |
+| `GET /actions.json` | Action rules for Blink clients |
+| `GET /r/<signature>?net=…` | Receipt page, read live from Solana |
+| `POST /api/rpc` | Mainnet RPC proxy for the browser, limited to the calls the pay flow needs, so the RPC key stays private |
+
+## Run it locally
+
+```bash
+git clone https://github.com/Alike001/nisab
+cd nisab
+pnpm install
+cp .env.example .env.local   # add your keys
+pnpm dev                     # http://localhost:3000
+```
+
+| Variable | Needed for |
+| --- | --- |
+| `COINGECKO_API_KEY` | Token prices (free Demo key from coingecko.com/en/api) |
+| `COINGECKO_PLAN` | `demo` or `pro` |
+| `SOLANA_RPC_URL` | Reading mainnet wallets (a free Helius key works; the public RPC is rate-limited) |
+| `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | Test mode |
+| `NEXT_PUBLIC_SITE_URL` | Absolute links in Blinks |
+
+## Security
+
+- No keys reach the browser. The CoinGecko key and RPC key are server-only.
+- No database: wallets and payments aren't stored.
+- Transactions are built in the browser and signed in the user's wallet. The Blink returns unsigned transactions only.

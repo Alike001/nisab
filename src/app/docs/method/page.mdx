@@ -1,0 +1,51 @@
+# Method and valuation
+
+This page explains exactly how Nisab gets from a wallet address to one number.
+
+## The formula
+
+```
+wealth  = Σ value(token) + held elsewhere − debts due now
+nisab   = 85 g × gold price per gram     (or 595 g × silver)
+zakat   = 2.5% × wealth   if wealth ≥ nisab, otherwise 0
+```
+
+A troy ounce is 31.1034768 g. Gold and silver prices come from CoinGecko's exchange rates and are refreshed every few minutes.
+
+## Valuing each token
+
+Every token in the wallet gets one of five statuses:
+
+| Status | When | Counted as |
+| --- | --- | --- |
+| **Stable** | USDC, USDT, PYUSD, USDS | Face value |
+| **Sellable** | A full sale returns at least 90% of the screen value | The quoted sale value |
+| **Thin** | A full sale returns less than 90%: the pool is too small | The quoted sale value |
+| **No buyers** | No route can sell it, or it hasn't traded for 30+ days | Zero |
+| **No market** | CoinGecko has no price for it (spam airdrops, dust) | Zero, listed separately |
+
+### Where the sale value comes from
+
+1. **Jupiter exit quote.** For the 25 biggest positions worth $1 or more, Nisab asks Jupiter for a quote to sell the *whole* balance into USDC with 3% slippage. That is the most honest number there is: what you would actually receive. It is capped at 102% of the screen value.
+2. **Liquidity estimate.** For the rest, Nisab uses CoinGecko's pool reserve for the token. With half the reserve `L` on each side of a pool, selling value `V` returns about `V × L / (L + V)`. A $5,000 position in a pool with $3,000 per side returns about $1,875.
+
+You can switch the whole wallet to **screen price** in one tap if you or your scholar prefer the market-value reading.
+
+## Categories scholars treat differently
+
+For the biggest positions, Nisab reads the token's CoinGecko categories. If one mentions gambling, interest-based lending or prediction markets, the ledger adds a note so you can check before counting it. Nisab does not decide for you.
+
+## What isn't counted yet
+
+- Staked SOL, liquid-staking positions held in protocols, LP positions and lending deposits are not read. Add them under **held elsewhere**.
+- NFTs are not counted.
+- Only Solana wallets.
+
+## Sources
+
+- [zakat.org: Cryptocurrency and zakat](https://www.zakat.org/), crypto is zakatable at its value on the due date.
+- [IslamicFinanceGuru: Zakat on crypto](https://www.islamicfinanceguru.com/), how to treat trading vs holding.
+- [Musaffa Academy](https://academy.musaffa.com/), zakat on digital assets.
+- Nisab of 85 g of gold and 595 g of silver: the standard figures used by most zakat bodies.
+
+None of these explain how to value a token you can't sell. Nisab's answer, the sale value, follows the principle that zakat is due on wealth you actually own and control.

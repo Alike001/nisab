@@ -1,0 +1,34 @@
+# Paying and receipts
+
+Nisab never holds money. A payment is one Solana transaction, built in your browser, signed in your wallet, and sent straight to the charity.
+
+## What the transaction does
+
+On **Real · mainnet**:
+
+1. Creates the charity's USDC account if it doesn't have one yet (you pay its one-time rent, about $0.30).
+2. Sends the amount in **USDC** from your wallet to the charity's wallet.
+3. Writes a **memo** with the Solana Memo program, for example `Nisab zakat 1448 AH · $302 · to Masjid Fund`.
+
+On **Test · devnet**, step 2 sends the same value in devnet SOL instead, so you can try it with free test SOL. If nothing is due (below the nisab), the amount defaults to $1 and the payment is labelled sadaqah (voluntary charity).
+
+The fee is a fraction of a cent. Your wallet shows every step before you sign.
+
+## Receipts
+
+After paying you get a link like `/r/<signature>`. The receipt page reads the transaction live from Solana: who paid, who received, the amount, the date in both calendars, and the memo. If the memo starts with “Nisab zakat”, it shows **Verified on Solana**.
+
+The receipt shows the payment, never the payer's balance. Share it, not your wallet.
+
+## Reminder for next year
+
+**Remind me in one lunar year** downloads a calendar file for one hawl (354 days) from today, with an alert three days before.
+
+## If something goes wrong
+
+| Message | What to do |
+| --- | --- |
+| Not enough USDC (or SOL for the fee) | Top up USDC, and keep a little SOL for the fee. |
+| Not enough devnet SOL | Lower the amount, or get free SOL at [faucet.solana.com](https://faucet.solana.com). |
+| Couldn't reach Solana devnet | Your wallet is probably on mainnet. In Phantom: Settings → Developer Settings → Testnet Mode. |
+| The signature was cancelled | Nothing was sent. Press pay again when ready. |

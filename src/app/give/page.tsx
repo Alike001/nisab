@@ -1,4 +1,5 @@
 "use client";
+import SiteHeader from "@/components/SiteHeader";
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import Attribution from "@/components/Attribution";
@@ -19,7 +20,7 @@ export default function Give() {
   const ok = name.trim().length > 1 && valid(wallet);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const q = `to=${wallet.trim()}&name=${encodeURIComponent(name.trim())}`;
-  const payLink = `${origin}/?${q}`;
+  const payLink = `${origin}/app?${q}`;
   const actionUrl = `${origin}/api/actions/give?${q}`;
   const blink = `https://dial.to/?action=${encodeURIComponent(`solana-action:${actionUrl}`)}`;
 
@@ -31,10 +32,7 @@ export default function Give() {
 
   return (
     <div className="relative z-10 flex min-h-screen flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-        <a href="/" className="font-serif text-3xl font-semibold tracking-tight">Nisab</a>
-        <a href="/" className="text-sm hover:underline">Weigh a wallet →</a>
-      </header>
+      <SiteHeader />
       <main className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-10 md:grid-cols-2">
         <div>
           <p className="text-xs uppercase tracking-[.2em] text-gold">For mosques, charities and zakat funds</p>

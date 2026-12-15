@@ -40,6 +40,7 @@ export type TokenLine = {
 export type ScanReport = {
   address: string;
   example?: boolean;
+  network?: "mainnet" | "devnet";
   scannedAt: string;
   source: string;
   lines: TokenLine[];
@@ -69,7 +70,12 @@ async function pool<T, R>(items: T[], n: number, fn: (t: T) => Promise<R>): Prom
   return out;
 }
 
-export async function scanWallet(address: string): Promise<ScanReport> {
+export async function scanWallet(address: string, net: "mainnet" | "devnet" = "mainnet"): Promise<ScanReport> {
+  if (net === "devnet") {
+    // Test mode: devnet tokens have no market, so only the SOL balance is read, priced at the real SOL price.
+    const sol = (await walletHoldings(address, "devnet")).filter((h) => h.mint === WSOL);
+    return { ...(await scanHoldings(address, sol)), network: "devnet" };
+  }
   const holdings = (await walletHoldings(address)).slice(0, 150);
   return scanHoldings(address, holdings);
 }

@@ -7,6 +7,8 @@ export const WSOL = "So11111111111111111111111111111111111111112";
 
 const rpc = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 export const connection = new Connection(rpc, "confirmed");
+const mainnetConn = connection;
+const devnet = new Connection(process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com", "confirmed");
 
 export type Holding = { mint: string; amount: number; raw: string; decimals: number; program: "spl" | "token-2022" };
 
@@ -19,8 +21,9 @@ export function isAddress(s: string) {
 }
 
 /** Every fungible balance a wallet holds, SOL included (as wrapped SOL mint). */
-export async function walletHoldings(owner: string): Promise<Holding[]> {
+export async function walletHoldings(owner: string, net: "mainnet" | "devnet" = "mainnet"): Promise<Holding[]> {
   const pk = new PublicKey(owner);
+  const connection = net === "devnet" ? devnet : mainnetConn;
   const [lamports, spl, t22] = await Promise.all([
     connection.getBalance(pk),
     connection.getParsedTokenAccountsByOwner(pk, { programId: TOKEN_PROGRAM }),

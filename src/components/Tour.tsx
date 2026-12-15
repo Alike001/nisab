@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 const STEPS = [
   { id: "verdict", title: "1 · The answer", body: "This is what the wallet owes, in your currency. Underneath: the screen value versus what you could actually sell for. Zakat is counted on the second number." },
   { id: "ledger", title: "2 · Why the numbers differ", body: "Every token, priced by CoinGecko. Look for the Thin row: a token whose pool is too small to sell into. Its screen value is mostly air, so Nisab counts only the real exit." },
-  { id: "pay", title: "3 · Pay, then share the receipt", body: "Test mode sends devnet SOL to a test address, so nothing real moves. Connect any wallet set to devnet (free SOL at faucet.solana.com) to try it, or just look around." },
+  { id: "pay", title: "3 · Pay, then share the receipt", body: "Press “Walk through the payment” to see the transaction, the signature and the receipt, with no wallet. When you're ready, try it yourself in Test mode (free devnet SOL) or for real." },
 ];
 
 export default function Tour({ onClose }: { onClose: () => void }) {
