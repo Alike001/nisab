@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   try {
     const net = req.nextUrl.searchParams.get("net") === "devnet" ? "devnet" : "mainnet";
     const report = await scanWallet(address, net);
-    return NextResponse.json(report, { headers: { "cache-control": "private, max-age=30" } });
+    return NextResponse.json(report, { headers: { "cache-control": "private, no-store" } });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "Scan failed";
     return NextResponse.json({ error: msg }, { status: 502 });

@@ -4,6 +4,7 @@ import { readReceipt } from "@/lib/receipt";
 import { hijri } from "@/lib/zakat";
 import SiteHeader from "@/components/SiteHeader";
 import BackLink from "@/components/BackLink";
+import AutoRetry from "@/components/AutoRetry";
 
 export const metadata: Metadata = { title: "Zakat receipt · Nisab", description: "A zakat payment recorded on Solana." };
 
@@ -20,6 +21,7 @@ async function Receipt({ params, searchParams }: PageProps<"/r/[sig]">) {
     return (
       <div className="mx-auto max-w-md text-center">
         <p className="font-serif text-2xl">Not found on Solana {net} yet</p>
+        <AutoRetry />
         <p className="mt-2 text-sm text-ink-2">A new payment can take a few seconds to appear. If you opened a mainnet payment, check the link ends in <code>?net=mainnet</code>.</p>
         <div className="mt-5 flex justify-center gap-3">
           <a className="ink-btn rounded-full px-5 py-2.5 text-sm" href="">Try again</a>
