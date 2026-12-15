@@ -7,6 +7,7 @@ import MobileWalletHint from "./MobileWalletHint";
 import Scale from "./Scale";
 import Ledger from "./Ledger";
 import PayPanel from "./PayPanel";
+import CurrencyPicker from "./CurrencyPicker";
 import Attribution from "./Attribution";
 import Tour from "./Tour";
 import SiteHeader from "./SiteHeader";
@@ -273,14 +274,10 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
             <button onClick={() => weighMine()} className="underline decoration-gold underline-offset-4 hover:text-ink">connect your wallet</button>
             <span>or</span>
             <button onClick={startTestWallet} className="underline decoration-gold underline-offset-4 hover:text-ink" title="A free devnet wallet in this browser, topped up with test SOL">use a free test wallet</button>
-            <label className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="shrink-0">currency</span>
-              <select aria-label="Currency" value={currencyCode} onChange={(e) => setCurrencyCode(e.target.value)} className="select-pill min-w-0 max-w-[230px] cursor-pointer rounded-full border border-ink/25 bg-white/60 py-1.5 pl-3.5 text-sm text-ink outline-none hover:border-ink focus:border-ink">
-                {(rates?.currencies ?? [{ code: "usd", name: "US Dollar", usdPer: 1 }]).map((c) => (
-                  <option key={c.code} value={c.code}>{c.code.toUpperCase()} · {c.name}</option>
-                ))}
-              </select>
-            </label>
+              <CurrencyPicker value={currencyCode} currencies={rates?.currencies ?? [{ code: "usd", name: "US Dollar", usdPer: 1 }]} onChange={setCurrencyCode} />
+            </div>
           </div>
           <MobileWalletHint className="mt-4 max-w-xl" />
           {error && <p className="mt-4 rounded-lg border border-rust/40 bg-rust/5 px-4 py-3 text-sm text-rust">{error}</p>}
