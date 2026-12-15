@@ -82,25 +82,52 @@ A full manual checklist for laptop and phone is in [docs/TESTING.md](docs/TESTIN
 
 ## Quick start
 
+You need Node 20.9+ and pnpm (`corepack enable` installs the right version). The only key you must have is a free [CoinGecko Demo API key](https://www.coingecko.com/en/api/pricing).
+
 ```bash
 git clone https://github.com/Alike001/nisab.git
 cd nisab
 pnpm install
-cp .env.example .env.local
-pnpm dev
+cp .env.example .env.local    # then paste your key into COINGECKO_API_KEY
+pnpm dev                      # http://localhost:3000
 ```
 
-Then open [localhost:3000](http://localhost:3000). You need Node 20+, [pnpm](https://pnpm.io/installation) and a free [CoinGecko Demo API key](https://www.coingecko.com/en/api) in `.env.local`:
+For a production build: `pnpm build && pnpm start`.
 
-| Variable | Needed for |
-| --- | --- |
-| `COINGECKO_API_KEY` | Token prices (server-only) |
-| `COINGECKO_PLAN` | `demo` or `pro` (switches host and header) |
-| `SOLANA_RPC_URL` | Reading mainnet wallets; a free [Helius](https://dashboard.helius.dev) key works (server-only) |
-| `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | Test mode in the browser (default public devnet) |
-| `SOLANA_DEVNET_RPC_URL` | Optional server-only devnet RPC, e.g. Helius devnet (server-only) |
-| `NEXT_PUBLIC_SITE_URL` | Absolute links in the Blink |
-| `TEST_FAUCET_SECRET` | Optional: base64 key of a devnet wallet that funds the free test wallet (server-only) |
+| Variable | Needed for | Required |
+| --- | --- | --- |
+| `COINGECKO_API_KEY` | Token prices, gold/silver, currencies (server-only, never sent to the browser) | Yes |
+| `COINGECKO_PLAN` | `demo` or `pro` (switches host and header) | Defaults to `demo` |
+| `SOLANA_RPC_URL` | Reading mainnet wallets; the public RPC works but is rate-limited, a free [Helius](https://dashboard.helius.dev) key is better (server-only) | Defaults to public |
+| `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | Test mode payments in the browser | Defaults to public devnet |
+| `SOLANA_DEVNET_RPC_URL` | Server-only devnet RPC for receipts, the received page and the faucet, e.g. Helius devnet | Optional |
+| `NEXT_PUBLIC_SITE_URL` | Absolute links in Blinks and share cards | Defaults to localhost |
+| `TEST_FAUCET_SECRET` | Funds the one-tap free test wallet (base64 secret key of a **devnet-only** wallet, server-only) | Optional |
+
+### What works with only the CoinGecko key
+
+Everything except the one-tap test wallet funding: the example wallet, weighing any real wallet, gold/silver and currencies, the statement PDF, receipts, the received page, `/give`, and paying on devnet with your own wallet (Phantom → Settings → Developer Settings → Testnet Mode, free SOL from [faucet.solana.com](https://faucet.solana.com)). Without `TEST_FAUCET_SECRET` the free test wallet still appears, and the app says the faucet isn't set up.
+
+### Optional: turn on the free test wallet locally
+
+Create a throwaway devnet wallet, fund it, and put its key in `.env.local`:
+
+```bash
+node -e "const {Keypair}=require('@solana/web3.js');const k=Keypair.generate();console.log('address:',k.publicKey.toBase58());console.log('TEST_FAUCET_SECRET='+Buffer.from(k.secretKey).toString('base64'))"
+```
+
+Send that address some devnet SOL from [faucet.solana.com](https://faucet.solana.com), paste the `TEST_FAUCET_SECRET=` line into `.env.local`, and restart `pnpm dev`. Use a devnet-only wallet; never a mainnet key.
+
+### Test locally, step by step
+
+Same flows as above, on your machine:
+
+1. `localhost:3000/app?wallet=example`: follow the guide, change gold/silver, currency (try "naira"), add savings, press **Save as a statement (PDF)**.
+2. `localhost:3000/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY&net=mainnet`: a real 150-token wallet; screen value vs what it could sell for.
+3. Switch the header to **Test**, press **use a free test wallet** (or connect Phantom on devnet), pay $1, open the receipt, check it on Solana Explorer.
+4. `localhost:3000/give`: choose **Test**, enter a name and a devnet wallet, copy the donation link, Blink link and QR; pay through the Blink, then open **Zakat received** to see the gift, filter by date and download the CSV.
+
+The full laptop and phone checklist is in [docs/TESTING.md](docs/TESTING.md).
 
 ## How the CoinGecko API is used
 
