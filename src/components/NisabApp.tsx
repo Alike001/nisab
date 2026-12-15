@@ -232,7 +232,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
       />
 
       {/* ---------- hero ---------- */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-6 print:hidden md:grid-cols-[1.15fr_1fr] md:pt-12">
+      <section className="relative z-20 mx-auto grid max-w-6xl items-center gap-10 px-5 pb-10 pt-6 print:hidden md:grid-cols-[1.15fr_1fr] md:pt-12">
         <div className="rise min-w-0">
           <p className="mb-3 text-xs uppercase tracking-[.2em] text-gold">The scale · {hijri()}</p>
           <h1 className="font-serif text-[2.3rem] leading-[1.05] tracking-tight sm:text-5xl">
