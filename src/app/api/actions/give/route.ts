@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ACTIONS_CORS_HEADERS } from "@solana/actions";
+import { createActionHeaders } from "@solana/actions";
 import { Connection, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction } from "@solana/spl-token";
 import { scanWallet, currencyTable } from "@/lib/scan";
@@ -12,7 +12,7 @@ import { nisabUsd, computeZakat, hijriYear } from "@/lib/zakat";
  */
 const USDC = new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 const MEMO = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
-const headers = { ...ACTIONS_CORS_HEADERS };
+const headers = createActionHeaders({ chainId: "mainnet", actionVersion: "2.4" });
 const site = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 function parse(req: NextRequest) {
