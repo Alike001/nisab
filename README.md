@@ -2,7 +2,7 @@
 
 **Zakat for your Solana wallet, valued honestly: every token priced by CoinGecko, counted at what it could actually sell for, paid in one signature.**
 
-**[Try it live → nisab-kappa.vercel.app](https://nisab-kappa.vercel.app)** · **[Try the example, no wallet needed →](https://nisab-kappa.vercel.app/app?wallet=example)** · **[Watch the demo video (2:41) →](https://youtu.be/a_n_XBsFqcs)**
+**[Try it live → nisab-kappa.vercel.app](https://nisab-kappa.vercel.app)** · **[Try the example, no wallet needed →](https://nisab-kappa.vercel.app/app?wallet=example)** · **[Watch the demo video (2:41) →](https://youtu.be/a_n_XBsFqcs)** · **[X thread →](https://x.com/IamAlikeX/status/2132940081308881098)**
 
 ![Nisab landing page](docs/screenshots/landing.png)
 
