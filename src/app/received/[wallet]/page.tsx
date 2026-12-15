@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { PublicKey } from "@solana/web3.js";
 import SiteHeader from "@/components/SiteHeader";
 import Attribution from "@/components/Attribution";
+import GiftsTable from "@/components/GiftsTable";
 import { zakatReceived } from "@/lib/received";
-import { hijri, hijriYear } from "@/lib/zakat";
+import { hijriYear } from "@/lib/zakat";
 
 export const metadata: Metadata = { title: "Zakat received · Nisab", description: "Zakat paid to this wallet through Nisab, read live from Solana." };
 
@@ -76,30 +77,11 @@ async function Gifts({ params, searchParams }: PageProps<"/received/[wallet]">) 
           </p>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-ink bg-[#fbf8f1]">
-          <table className="w-full min-w-[560px] text-sm">
-            <thead className="text-left text-xs uppercase tracking-wider text-ink-2">
-              <tr><th className="px-5 py-3">Date</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">From</th><th className="px-5 py-3"></th></tr>
-            </thead>
-            <tbody>
-              {gifts.map((g) => {
-                const when = g.time ? new Date(g.time * 1000) : null;
-                return (
-                  <tr key={g.sig} className="border-t border-rule/70 align-top">
-                    <td className="px-5 py-3">{when ? when.toUTCString().slice(5, 22) : "?"}<span className="block text-xs text-ink-2">{when ? hijri(when) : ""}</span></td>
-                    <td className="num px-5 py-3 font-medium">{g.usd != null ? usd(g.usd) : "?"}<span className="block text-xs font-normal text-ink-2">{g.amount?.toLocaleString("en-US", { maximumFractionDigits: 4 })} {g.asset}</span></td>
-                    <td className="num px-5 py-3">{short(g.from)}</td>
-                    <td className="px-5 py-3 text-right"><a href={`/r/${g.sig}?net=${net}`} className="underline decoration-gold underline-offset-4">Receipt</a></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <GiftsTable net={net} name={name} gifts={gifts.map((g) => ({ sig: g.sig, time: g.time, usd: g.usd, amount: g.amount, asset: g.asset, from: g.from, memo: g.memo }))} />
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-ink-2">
         <a href="" className="ghost-btn rounded-full px-4 py-2 text-sm text-ink">Refresh</a>
-        <span>Read live from Solana, not from a database. Lists recent payments to this wallet that carry the Nisab zakat memo. Amounts are in US dollars at the time of giving.</span>
+        <span>Read live from Solana, not from a database. Lists the latest 120 payments to this wallet that carry the Nisab zakat memo. Amounts are in US dollars at the time of giving.</span>
       </div>
     </>
   );

@@ -6,7 +6,7 @@ import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transa
  * only to wallets that hold less than 0.02, at most 3 per visitor per hour.
  */
 const DRIP = 0.03 * LAMPORTS_PER_SOL;
-const devnet = new Connection(process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com", "confirmed");
+const devnet = new Connection(process.env.SOLANA_DEVNET_RPC_URL || process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com", "confirmed");
 const seen = new Map<string, number[]>();
 
 export async function POST(req: NextRequest) {

@@ -8,7 +8,7 @@ export type Receipt = {
 
 export const RECEIPT_RPC = {
   mainnet: process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com",
-  devnet: process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
+  devnet: process.env.SOLANA_DEVNET_RPC_URL || process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
 };
 
 export async function readReceipt(sig: string, net: "mainnet" | "devnet"): Promise<Receipt | null> {

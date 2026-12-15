@@ -18,18 +18,18 @@ function usdOf(r: Receipt) {
  * Zakat paid to a wallet through Nisab, read straight from Solana: recent transactions that touch
  * the wallet (USDC goes to its token account, devnet SOL to the wallet itself) and carry a "Nisab zakat" memo.
  */
-export async function zakatReceived(owner: string, net: "mainnet" | "devnet", limit = 100): Promise<Gift[]> {
+export async function zakatReceived(owner: string, net: "mainnet" | "devnet", limit = 1000): Promise<Gift[]> {
   const conn = new Connection(RECEIPT_RPC[net], "confirmed");
   const ownerKey = new PublicKey(owner);
   const watch = net === "mainnet" ? getAssociatedTokenAddressSync(USDC, ownerKey, true) : ownerKey;
   const sigs = await conn.getSignaturesForAddress(watch, { limit });
-  const zakat = sigs.filter((s) => !s.err && s.memo?.includes("Nisab zakat")).slice(0, 40);
+  const zakat = sigs.filter((s) => !s.err && s.memo?.includes("Nisab zakat")).slice(0, 120);
   if (!zakat.length) return [];
   // one call per transaction, a few at a time (batched JSON-RPC isn't available on every plan)
   const txs: Awaited<ReturnType<Connection["getParsedTransaction"]>>[] = new Array(zakat.length).fill(null);
   let next = 0;
   await Promise.all(
-    Array.from({ length: 5 }, async () => {
+    Array.from({ length: 6 }, async () => {
       while (next < zakat.length) {
         const k = next++;
         txs[k] = await conn.getParsedTransaction(zakat[k].signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }).catch(() => null);

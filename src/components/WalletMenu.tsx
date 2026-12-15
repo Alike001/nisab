@@ -6,7 +6,14 @@ import { copyText } from "@/lib/copy";
 
 /** Connect button; once connected, a small menu: weigh, copy, change, disconnect. */
 export default function WalletMenu({ onWeigh, onConnectIntent = () => {} }: { onWeigh?: () => void; onConnectIntent?: () => void }) {
-  const { publicKey, disconnect, wallet } = useWallet();
+  const { publicKey, disconnect, wallet, select } = useWallet();
+  // Forget the wallet as well as disconnecting it, so auto-connect can't bring it straight back.
+  const signOut = async () => {
+    setOpen(false);
+    try { await disconnect(); } catch { /* some wallets throw if already disconnected */ }
+    select(null);
+    try { localStorage.removeItem("walletName"); } catch { /* private mode */ }
+  };
   const weigh = onWeigh ?? (() => { if (publicKey) window.location.href = `/app?wallet=${publicKey.toBase58()}`; });
   const { setVisible } = useWalletModal();
   const [open, setOpen] = useState(false);
@@ -46,7 +53,7 @@ export default function WalletMenu({ onWeigh, onConnectIntent = () => {} }: { on
             {copied ? "Copied" : "Copy address"}
           </button>
           <button role="menuitem" className={item} onClick={() => { setOpen(false); onConnectIntent(); setVisible(true); }}>Change wallet</button>
-          <button role="menuitem" className={`${item} text-rust`} onClick={() => { setOpen(false); disconnect(); }}>Disconnect</button>
+          <button role="menuitem" className={`${item} text-rust`} onClick={signOut}>Disconnect</button>
         </div>
       )}
     </div>

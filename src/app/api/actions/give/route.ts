@@ -20,7 +20,7 @@ const HEADERS = {
 };
 const RPC = {
   mainnet: process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com",
-  devnet: process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
+  devnet: process.env.SOLANA_DEVNET_RPC_URL || process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
 };
 const site = () => process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 

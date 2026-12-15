@@ -95,7 +95,8 @@ Then open [localhost:3000](http://localhost:3000). You need Node 20+, [pnpm](htt
 | `COINGECKO_API_KEY` | Token prices (server-only) |
 | `COINGECKO_PLAN` | `demo` or `pro` (switches host and header) |
 | `SOLANA_RPC_URL` | Reading mainnet wallets; a free [Helius](https://dashboard.helius.dev) key works (server-only) |
-| `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | Test mode (default public devnet) |
+| `NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL` | Test mode in the browser (default public devnet) |
+| `SOLANA_DEVNET_RPC_URL` | Optional server-only devnet RPC, e.g. Helius devnet (server-only) |
 | `NEXT_PUBLIC_SITE_URL` | Absolute links in the Blink |
 | `TEST_FAUCET_SECRET` | Optional: base64 key of a devnet wallet that funds the free test wallet (server-only) |
 
