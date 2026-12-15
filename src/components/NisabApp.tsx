@@ -52,10 +52,11 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
   /* What is on the scale. src says who asked for it; scroll only when a person clicked. */
   type Target = { addr: string; src: "url" | "wallet" | "typed" | "example"; scroll: boolean };
   const [target, setTarget] = useState<Target | null>(
-    initialAddress ? { addr: initialAddress, src: initialAddress === "example" ? "example" : "url", scroll: false } : null,
+    // The example opens with its guide; a wallet from the URL just loads, without jumping down the page.
+    initialAddress ? { addr: initialAddress, src: initialAddress === "example" ? "example" : "url", scroll: initialAddress === "example" } : null,
   );
   const wantWallet = useRef(false); // the person pressed Connect: their wallet should take over the scale
-  const lastTarget = useRef<Target | null>(null);
+  const doneFor = useRef<Target | null>(null); // the target whose scroll/guide has already happened
   const reqId = useRef(0);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
       .catch(() => setError("Couldn't load live gold and currency prices."));
   }, []);
 
-  const scan = useCallback(async (addr: string, network: string, scroll: boolean) => {
+  const scan = useCallback(async (addr: string, network: string, scroll: boolean): Promise<boolean> => {
     const id = ++reqId.current;
     setBusy(true);
     setError(null);
@@ -74,7 +75,7 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
     try {
       const r = await fetch(`/api/scan?address=${encodeURIComponent(addr)}${addr === "example" ? "" : `&net=${network}`}`);
       const d = await r.json();
-      if (id !== reqId.current) return; // a newer scan started; drop this one
+      if (id !== reqId.current) return false; // a newer scan started; drop this one
       if (!r.ok) throw new Error(d.error || "Scan failed");
       setReport(d);
       if (d.example && scroll) setTour(true);
@@ -82,8 +83,10 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
       url.searchParams.set("wallet", addr);
       window.history.replaceState(null, "", url);
       if (scroll) setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      return true;
     } catch (e) {
       if (id === reqId.current) setError(e instanceof Error ? e.message : "Scan failed");
+      return false;
     } finally {
       if (id === reqId.current) setBusy(false);
     }
@@ -97,9 +100,8 @@ export default function NisabApp({ initialAddress, payTo, payToName }: { initial
       if (url.searchParams.has("wallet")) { url.searchParams.delete("wallet"); window.history.replaceState(null, "", url); }
       return;
     }
-    const isNew = lastTarget.current !== target;
-    lastTarget.current = target;
-    scan(target.addr, net, isNew && target.scroll);
+    const t = target;
+    scan(t.addr, net, t.scroll && doneFor.current !== t).then((done) => { if (done) doneFor.current = t; });
   }, [target, net, scan]);
 
   // A connected wallet goes on the scale when nothing else is there, or when the person just pressed Connect.
