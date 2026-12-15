@@ -43,7 +43,7 @@ Nisab reads every token in a Solana wallet, prices each one with CoinGecko's on-
 - **Verifiable receipts** at `/r/<signature>`, read live from Solana, with a share card that says "Zakat given · 1448 AH" and never shows the amount.
 - **Quiet by design**: Nisab never posts your gift. After paying you copy the receipt for your records, or share Nisab itself (no amount) to help others give.
 - **Charity links, Blinks and a QR**: a mosque makes a donation link, a Blink page and a printable QR at [/give](https://nisab-kappa.vercel.app/give). "Pay my exact zakat" scans the donor's wallet and builds the right payment.
-- **Zakat received page** for each charity at `/received/<wallet>`: this year's total and every gift with its receipt, read live from Solana. No login, no database, no need to open the wallet. No fundraising goal on purpose: zakat isn't a campaign.
+- **Zakat received page** for each charity at `/received/<wallet>`: this year's total and every gift with its receipt, read live from Solana, with search, date range, sorting and CSV export. No login, no database, no need to open the wallet. No fundraising goal on purpose: zakat isn't a campaign.
 - **Our own Blink page** at [/blink](https://nisab-kappa.vercel.app/blink): renders the Solana Action, runs the spec checks (actions.json, metadata, `X-Action-Version`, `X-Blockchain-Ids`, CORS), signs and sends. It works without dial.to, which Dialect has paused.
 - **Test / Real switch everywhere**: the app, the payment, charity links and Blinks all run on devnet with free test SOL. Nothing real moves until you switch.
 - **A free test wallet in one tap**: for people whose wallet has no test mode. A devnet wallet lives in the browser and the Nisab test faucet tops it up, so anyone can pay $1 and get a real receipt in under a minute.
@@ -64,6 +64,8 @@ Nisab reads every token in a Solana wallet, prices each one with CoinGecko's on-
 5. **See what a charity sees**: the [test fund's Zakat received page](https://nisab-kappa.vercel.app/received/9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ?net=devnet&name=Nisab%20test%20fund) lists every test gift.
 6. **Several wallets**: weigh one wallet, then add another under **Adjust → Other wallets you own**, and **Save as a statement (PDF)**.
 7. **Staked SOL**: weigh [this staking wallet](https://nisab-kappa.vercel.app/app?wallet=HMY86WoQJUvvgGa4UrketVDFPZdK8gZy5BRorUh4jgTB): it holds almost no liquid SOL, and Nisab finds its stake account.
+
+A full manual checklist for laptop and phone is in [docs/TESTING.md](docs/TESTING.md).
 
 ## On-chain evidence
 
