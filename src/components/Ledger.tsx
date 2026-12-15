@@ -6,7 +6,7 @@ const STATUS: Record<TokenLine["status"], { label: string; cls: string }> = {
   stable: { label: "Stable", cls: "text-green" },
   liquid: { label: "Sellable", cls: "text-green" },
   thin: { label: "Thin", cls: "text-gold" },
-  dead: { label: "Dead", cls: "text-rust" },
+  dead: { label: "No buyers", cls: "text-rust" },
   unpriced: { label: "No market", cls: "text-ink-2" },
 };
 
@@ -16,6 +16,8 @@ export default function Ledger({ report, cur, valuation, excluded, setExcluded }
   const fmt = (usd: number) => formatMoney(usd, cur);
   const priced = report.lines.filter((l) => l.status !== "unpriced");
   const unpriced = report.lines.filter((l) => l.status === "unpriced");
+  const main = priced.filter((l) => l.marketUsd >= 1);
+  const dust = priced.filter((l) => l.marketUsd < 1);
   const toggle = (mint: string) => {
     const s = new Set(excluded);
     if (s.has(mint)) s.delete(mint); else s.add(mint);
@@ -39,7 +41,30 @@ export default function Ledger({ report, cur, valuation, excluded, setExcluded }
             </tr>
           </thead>
           <tbody>
-            {priced.map((l) => {
+            {main.map((l) => row(l))}
+            {dust.length > 0 && (
+              <tr className="border-t border-rule/60">
+                <td colSpan={6} className="px-6 py-3 text-xs text-ink-2">
+                  <details>
+                    <summary className="cursor-pointer">{dust.length} small balances under {fmt(1)}, worth {fmt(dust.reduce((a, l) => a + l.honestUsd, 0))} together. Counted.</summary>
+                    <p className="num mt-2 break-all leading-relaxed">{dust.map((l) => l.symbol).join(" · ")}</p>
+                  </details>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      {unpriced.length > 0 && (
+        <details className="border-t border-rule px-6 py-3 text-xs text-ink-2">
+          <summary className="cursor-pointer">{unpriced.length} tokens with no market (airdropped spam and dust). Not counted.</summary>
+          <p className="num mt-2 break-all leading-relaxed">{unpriced.map((l) => l.symbol).join(" · ")}</p>
+        </details>
+      )}
+    </div>
+  );
+
+  function row(l: TokenLine) {
               const off = excluded.has(l.mint);
               const s = STATUS[l.status];
               return (
@@ -59,23 +84,12 @@ export default function Ledger({ report, cur, valuation, excluded, setExcluded }
                   <td className="py-3 pl-6"><span className={`chip ${s.cls}`}>{s.label}</span></td>
                   <td className="max-w-[340px] py-3 pr-6 text-xs leading-relaxed text-ink-2">
                     {l.note}
-                    {l.impactPct !== null && l.impactPct > 0.5 && <span className="num"> Price impact {l.impactPct.toFixed(1)}%.</span>}
+                    {l.impactPct !== null && l.impactPct > 0.5 && l.impactPct < 99 && <span className="num"> Price impact {l.impactPct.toFixed(1)}%.</span>}
                     {l.review && (
                       <span className="mt-1 block text-gold">CoinGecko lists it under {l.review}. Some scholars treat such tokens differently: check before counting.</span>
                     )}
                   </td>
                 </tr>
               );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {unpriced.length > 0 && (
-        <details className="border-t border-rule px-6 py-3 text-xs text-ink-2">
-          <summary className="cursor-pointer">{unpriced.length} tokens with no market (airdropped spam and dust). Not counted.</summary>
-          <p className="num mt-2 break-all leading-relaxed">{unpriced.map((l) => l.symbol).join(" · ")}</p>
-        </details>
-      )}
-    </div>
-  );
+  }
 }

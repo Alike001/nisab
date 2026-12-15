@@ -74,12 +74,12 @@ export async function POST(req: NextRequest) {
       const z = computeZakat({ walletUsd: report.totals.honestUsd, otherAssetsUsd: 0, debtsUsd: 0, nisab });
       if (!z.above) {
         return NextResponse.json(
-          { message: `Your wallet could sell for about $${z.net.toFixed(0)}, below today's gold nisab ($${nisab.toFixed(0)}). No zakat is due on it.` },
+          { message: `Your wallet could sell for about $${Math.round(z.net).toLocaleString("en-US")}, below today's gold nisab ($${Math.round(nisab).toLocaleString("en-US")}). No zakat is due on it.` },
           { status: 400, headers },
         );
       }
       usd = Math.round(z.due * 100) / 100;
-      message = `Your wallet could sell for $${z.net.toFixed(0)} (screen value $${report.totals.marketUsd.toFixed(0)}). Zakat at 2.5% = ${usd} USDC to ${name}.`;
+      message = `Your wallet could sell for $${Math.round(z.net).toLocaleString("en-US")} (screen value $${Math.round(report.totals.marketUsd).toLocaleString("en-US")}). Zakat at 2.5% = ${usd} USDC to ${name}.`;
     }
     if (!(usd > 0) || usd > 1_000_000) throw new Error("Enter a valid amount");
     const conn = new Connection(process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com", "confirmed");

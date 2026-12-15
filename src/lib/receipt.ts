@@ -15,7 +15,7 @@ export async function readReceipt(sig: string, net: "mainnet" | "devnet"): Promi
   const conn = new Connection(RPC[net], "confirmed");
   const tx = await conn.getParsedTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
   if (!tx) return null;
-  const r: Receipt = { sig, net, ok: !tx.meta?.err, memo: null, from: null, to: null, amount: null, asset: null, time: tx.blockTime ?? null, slot: tx.slot };
+  const r: Receipt = { sig, net, ok: !tx.meta?.err, memo: null, from: tx.transaction.message.accountKeys[0]?.pubkey.toBase58() ?? null, to: null, amount: null, asset: null, time: tx.blockTime ?? null, slot: tx.slot };
   for (const ix of tx.transaction.message.instructions as (ParsedInstruction | PartiallyDecodedInstruction)[]) {
     if (!("parsed" in ix)) continue;
     if (ix.program === "spl-memo") r.memo = String(ix.parsed);

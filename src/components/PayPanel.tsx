@@ -96,7 +96,7 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
             <input inputMode="decimal" value={amountLocal} onChange={(e) => setAmountLocal(e.target.value)}
               className="num w-full rounded-xl border border-paper/30 bg-transparent px-3 py-2.5 text-lg outline-none focus:border-paper" />
             <span className="mt-1 block text-xs text-paper/50">
-              {net === "mainnet" ? `Sent as ${usd.toFixed(2)} USDC on Solana mainnet.` : `Test mode: sent as ${(usd / (solUsd || 1)).toFixed(4)} devnet SOL. No real money.`}
+              {net === "mainnet" ? `Sent as ${usd.toFixed(2)} USDC on Solana mainnet.` : <>Test mode: sent as {(usd / (solUsd || 1)).toFixed(4)} devnet SOL. No real money. Need test SOL? Switch your wallet to devnet and get it free at <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className="underline">faucet.solana.com</a>.</>}
             </span>
           </label>
           <div className="flex rounded-full border border-paper/30 p-1">

@@ -175,7 +175,8 @@ async function scanHoldings(address: string, holdings: Holding[], known?: Map<st
     } else if (l.marketUsd >= 1) {
       l.honestUsd = 0;
       l.honestSource = "none";
-      l.note = "No route can sell this right now.";
+      l.status = "dead";
+      l.note = "No one is buying this right now: no route can sell it, so it counts as zero.";
     }
   });
   for (const l of lines) {
