@@ -48,6 +48,10 @@ Nisab reads every token in a Solana wallet, prices each one with CoinGecko's on-
 - **On your phone**: responsive down to 360 px, installs to the home screen, and connects Android and Seeker wallets through Solana Mobile Wallet Adapter.
 - **Docs** written in MDX at [/docs](https://nisab-kappa.vercel.app/docs).
 
+| Blink page (works without dial.to) | Verifiable receipt | On a phone |
+| --- | --- | --- |
+| ![Blink](docs/screenshots/blink.png) | ![Receipt](docs/screenshots/receipt.png) | ![Mobile](docs/screenshots/mobile.png) |
+
 ## How to test it
 
 1. **No wallet**: open the [example](https://nisab-kappa.vercel.app/app?wallet=example), follow the guide, press **Walk through the payment**.
