@@ -59,7 +59,7 @@ function mergeReports(main: ScanReport | null, more: ScanReport[]): (ScanReport 
   };
 }
 
-export default function NisabApp({ initialAddress, payTo, payToName, initialNet }: { initialAddress?: string; payTo?: string; payToName?: string; initialNet?: "devnet" }) {
+export default function NisabApp({ initialAddress, payTo, payToName, initialNet }: { initialAddress?: string; payTo?: string; payToName?: string; initialNet?: "devnet" | "mainnet" }) {
   const { publicKey, select, wallet } = useWallet();
   const { setVisible } = useWalletModal();
   const [rates, setRates] = useState<Rates | null>(null);

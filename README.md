@@ -23,7 +23,7 @@ A real public wallet, scanned with Nisab today:
 | Zakat on the screen value | $317,720 |
 | **Zakat, honestly** | **$2,975** |
 
-150 tokens: 113 have no market at all, and airdrops worth millions on screen have no buyers. [Scan it yourself](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY).
+150 tokens: 113 have no market at all, and airdrops worth millions on screen have no buyers. [Scan it yourself](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY&net=mainnet).
 
 ## The solution
 
@@ -71,7 +71,7 @@ A full manual checklist for laptop and phone is in [docs/TESTING.md](docs/TESTIN
 
 | What | Link |
 | --- | --- |
-| Live mainnet read of a 150-token wallet | [Scan result](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY) |
+| Live mainnet read of a 150-token wallet | [Scan result](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY&net=mainnet) |
 | Zakat payment made through the app (devnet, signed in Phantom), memo `Nisab zakat 1448 AH · $1.00 · to Nisab test fund (devnet)` | [Nisab receipt](https://nisab-kappa.vercel.app/r/4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/4MzVSmZb2hD6vKRtjkDMkinrfhhK1Vc24mKMgmse2Mnbh4s83SN6UpoDCko9h5YaXNDtUNPG6cfYEfX9QHA5j6ZY?cluster=devnet) |
 | Blink payment (devnet) to a charity made on /give, signed in Phantom | [Nisab receipt](https://nisab-kappa.vercel.app/r/54gNUg8dybnucBnNPu4mfBUxuoMUj3QMJwUrFaQqpdumrRuKuMEvh6GRowo3xm3VdSiRpUyu3FWFvkL6WMdHsaGj?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/54gNUg8dybnucBnNPu4mfBUxuoMUj3QMJwUrFaQqpdumrRuKuMEvh6GRowo3xm3VdSiRpUyu3FWFvkL6WMdHsaGj?cluster=devnet) |
 | Blink payment (devnet) to the test fund | [Nisab receipt](https://nisab-kappa.vercel.app/r/4m4ATxLGsuyH4BfgVRqUrxCCgK1TRJ1jRNhfNa9LwxXQpBwu6zgdKU93G5zUiKdbS163DaggaRNSd2zWbZxcaq7m?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/4m4ATxLGsuyH4BfgVRqUrxCCgK1TRJ1jRNhfNa9LwxXQpBwu6zgdKU93G5zUiKdbS163DaggaRNSd2zWbZxcaq7m?cluster=devnet) |

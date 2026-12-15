@@ -124,7 +124,7 @@ export default function Landing() {
           <p className="mt-6 border-t border-dashed border-rule pt-4 text-sm leading-relaxed text-ink-2">
             {CASE.noMarket} of its {CASE.tokens} tokens have no market at all, and airdrops worth millions on screen have no buyers. Paying 2.5% of the screen value would mean
             paying {Math.round(CASE.screen / CASE.honest)}× too much.{" "}
-            <Link href={`/app?wallet=${CASE.address}`} className="font-medium text-ink underline decoration-gold underline-offset-4">Scan it again, live →</Link>
+            <Link href={`/app?wallet=${CASE.address}&net=mainnet`} className="font-medium text-ink underline decoration-gold underline-offset-4">Scan it again, live →</Link>
           </p>
         </figure>
       </section>
