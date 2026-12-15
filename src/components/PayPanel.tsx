@@ -22,9 +22,11 @@ function validKey(s: string) {
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
 
-export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName, hijriYear, example, onConnect, onTestWallet }: {
+export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName, hijriYear, example, onConnect, onTestWallet, usdcHeld }: {
   dueUsd: number; cur: Currency; solUsd: number; defaultTo?: string; defaultToName?: string; hijriYear: string;
   example: boolean; onConnect: (n?: Net) => void; onTestWallet?: () => void;
+  /** USDC in the connected wallet, when the weighed wallet is the connected one on mainnet. */
+  usdcHeld?: number;
 }) {
   const { publicKey, signTransaction } = useWallet();
   const { net, setNet } = useNetwork();
@@ -143,10 +145,22 @@ export default function PayPanel({ dueUsd, cur, solUsd, defaultTo, defaultToName
             <input inputMode="decimal" value={amountLocal} onChange={(e) => setAmountLocal(e.target.value)}
               className="num w-full rounded-xl border border-paper/30 bg-transparent px-3 py-2.5 text-lg outline-none focus:border-paper" />
             <span className="mt-1 block text-xs text-paper/50">
-              {example ? "In real use this is sent as USDC on Solana." : `Sent as ${asset}.`}
+              {example ? `In real use this is sent as ${usd.toFixed(2)} USDC on Solana (1 USDC = $1), whatever currency you view it in.` : `Sent as ${asset}${net === "mainnet" && cur.code !== "usd" ? " (1 USDC = $1)" : ""}.`}
               {dueUsd === 0 && !example && " No zakat is due, so this would be sadaqah (voluntary charity)."}
             </span>
+            {net === "mainnet" && !example && usdcHeld !== undefined && usd > 0 && usdcHeld < usd && (
+              <span className="mt-2 block rounded-lg bg-[#e0b04a]/20 px-3 py-2 text-xs leading-relaxed text-paper">
+                This wallet holds <b className="num">{usdcHeld.toFixed(2)} USDC</b>. Zakat is paid in USDC so the charity gets a steady dollar amount.
+                Swap some SOL or another token to USDC first, in your wallet app or{" "}
+                <a href="https://jup.ag/swap/SOL-USDC" target="_blank" rel="noreferrer" className="underline">on Jupiter ↗</a>, then pay.
+              </span>
+            )}
           </label>
+          {validKey(to) && (
+            <a href={`/received/${to.trim()}?net=${net}${defaultToName ? `&name=${encodeURIComponent(defaultToName)}` : ""}`} className="inline-block text-xs text-paper/60 underline underline-offset-4 hover:text-paper">
+              See all zakat this wallet has received →
+            </a>
+          )}
         </div>
       </div>
 

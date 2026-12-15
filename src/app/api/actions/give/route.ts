@@ -112,6 +112,10 @@ export async function POST(req: NextRequest) {
       tx.add(SystemProgram.transfer({ fromPubkey: from, toPubkey: toKey, lamports: Math.round((usd / solUsd) * LAMPORTS_PER_SOL) }));
     } else {
       const fromAta = getAssociatedTokenAddressSync(USDC, from);
+      // Say so plainly before the wallet shows a failed simulation.
+      const held = await conn.getTokenAccountBalance(fromAta).then((b) => Number(b.value.uiAmount ?? 0)).catch(() => 0);
+      if (held + 1e-6 < usd)
+        throw new Error(`Zakat is paid in USDC and this wallet holds ${held.toFixed(2)} USDC. Swap some SOL to USDC in your wallet first, then tap again.`);
       const toAta = getAssociatedTokenAddressSync(USDC, toKey, true);
       tx.add(createAssociatedTokenAccountIdempotentInstruction(from, toAta, toKey, USDC))
         .add(createTransferCheckedInstruction(fromAta, USDC, toAta, from, BigInt(Math.round(usd * 1e6)), 6));

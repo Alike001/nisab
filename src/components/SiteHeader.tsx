@@ -10,6 +10,7 @@ const LINKS = [
 /** Shared header. `right` replaces the default "Open the app" button (the app puts its network switch and wallet button there). */
 export default function SiteHeader({ right }: { right?: React.ReactNode }) {
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-rule/70 bg-paper/90 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
         <Link href="/" className="flex shrink-0 items-baseline gap-2">
@@ -24,12 +25,18 @@ export default function SiteHeader({ right }: { right?: React.ReactNode }) {
         <div className="flex min-w-0 items-center gap-2">
           {right ?? (
             <>
-              <Link href="/docs" className="text-sm text-ink-2 hover:text-ink md:hidden">Docs</Link>
               <Link href="/app" className="ink-btn rounded-full px-4 py-2 text-sm font-medium">Open the app</Link>
             </>
           )}
         </div>
       </div>
     </header>
+    {/* Phones: every link stays one tap away, in a strip that scrolls away with the page. */}
+    <nav aria-label="Site" className="no-scrollbar flex gap-2 overflow-x-auto border-b border-rule/70 px-5 py-2 text-sm text-ink-2 md:hidden print:hidden">
+      {LINKS.map((l) => (
+        <Link key={l.href} href={l.href} className="shrink-0 rounded-full border border-rule px-3 py-1 hover:text-ink">{l.label}</Link>
+      ))}
+    </nav>
+    </>
   );
 }

@@ -75,6 +75,8 @@ Before you start: open a **private / incognito window**, so the intro and the gu
 - [ ] **Zakat received → Open**: your received page.
 - [ ] **Action URL → Open**: raw JSON.
 - [ ] **Download PNG**: the QR downloads. Scan it with your phone and it opens the Blink.
+- [ ] Close the tab, open `/give` again: your name and wallet are still filled in.
+- [ ] In **Already set up?**, paste a wallet and press **Open**: its received page opens.
 
 ### 10. Blink (`/blink`)
 - [ ] All 5 **Blink checks** are ticked.

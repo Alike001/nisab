@@ -62,7 +62,8 @@ const FAQ = [
   { q: "Why does Nisab count less than my wallet shows?", a: "Because part of what your wallet shows can't be turned into money. Nisab counts what a full sale would return today. You can switch to screen price in one tap if you prefer it." },
   { q: "Does Nisab hold my money or see my keys?", a: "Never. Reading a wallet needs only its public address. Payments are signed in your own wallet and go directly to the charity's address." },
   { q: "Do I need a wallet to try it?", a: "No. The example wallet shows the whole flow, payment included, without connecting anything. When you're ready, use Test mode with free devnet SOL, then Real." },
-  { q: "What isn't covered yet?", a: "Staked SOL, LP positions and lending deposits aren't read yet; add them under “held elsewhere”. NFTs aren't counted. Only Solana wallets for now." },
+  { q: "What isn't covered yet?", a: "Staked SOL is counted. LP positions and lending deposits aren't read yet; add them under “held elsewhere”. NFTs aren't counted. Only Solana wallets for now." },
+  { q: "Which token do I pay with?", a: "USDC on Solana (1 USDC = $1), whatever you hold and whatever currency you view Nisab in, so the charity receives a steady amount. Short of USDC? Nisab tells you before you sign; swap some SOL to USDC in your wallet first. Test mode uses free devnet SOL." },
   { q: "Is it free?", a: "Yes. No account, no fee on payments, no database of your wallets. The code is open source." },
 ];
 

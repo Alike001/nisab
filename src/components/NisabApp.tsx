@@ -12,7 +12,6 @@ import Tour from "./Tour";
 import SiteHeader from "./SiteHeader";
 import { NetSwitch, useNetwork } from "./Network";
 import WalletMenu from "./WalletMenu";
-import Intro from "./Intro";
 import { useCountUp } from "./useCountUp";
 import { computeZakat, formatMoney, hijri, hijriYear, nisabUsd, NISAB_GRAMS, type Currency, type Metals, type Standard, type Valuation } from "@/lib/zakat";
 import type { ScanReport } from "@/lib/scan";
@@ -222,7 +221,6 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
 
   return (
     <div className="relative z-10 overflow-x-clip">
-      <Intro />
       <SiteHeader
         right={
           <>
@@ -316,7 +314,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
             <p className="mt-1 text-xs">Prices: {report.source}. Nisab is a calculator, not a fatwa.</p>
           </div>
           {report.example && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/50 bg-gold/10 px-5 py-3 text-sm">
+            <div className="mb-5 flex flex-wrap print:hidden items-center justify-between gap-3 rounded-2xl border border-gold/50 bg-gold/10 px-5 py-3 text-sm">
               <p><b>Example wallet.</b> The holdings are made up; every price, liquidity figure and exit quote is live from CoinGecko and Solana right now. The Real / Test switch applies when you weigh your own wallet.</p>
               <button onClick={() => setTour(true)} className="underline underline-offset-4">Replay the guide</button>
             </div>
@@ -332,7 +330,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
               <button onClick={() => setNet("devnet")} className="ink-btn rounded-full px-4 py-1.5 text-xs">Switch to Test</button>
             </div>
           )}
-          <div className="rise grid gap-6 md:grid-cols-[1.3fr_1fr]">
+          <div className="rise grid gap-6 md:grid-cols-[1.3fr_1fr] print:block">
             <div id="verdict" className="flex flex-col rounded-3xl border border-ink bg-white/50 p-6 shadow-[6px_6px_0_var(--ink)] md:p-7">
               <p className="text-xs uppercase tracking-[.2em] text-ink-2">
                 {report.example ? "Example wallet" : report.wallets && report.wallets.length > 1 ? `${report.wallets.length} wallets together` : `${report.address.slice(0, 4)}…${report.address.slice(-4)}`} · weighed {new Date(report.scannedAt).toLocaleTimeString()}
@@ -398,7 +396,7 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
             </div>
 
             {/* settings */}
-            <div className="rounded-3xl border border-rule bg-white/30 p-6 text-sm">
+            <div className="rounded-3xl border border-rule bg-white/30 p-6 text-sm print:hidden">
               <p className="font-serif text-xl">Adjust</p>
               <div className="mt-4 space-y-4">
                 <Toggle label="Nisab standard" value={standard} onChange={(v) => setStandard(v as Standard)}
@@ -447,6 +445,11 @@ export default function NisabApp({ initialAddress, payTo, payToName, initialNet 
             example={!!report.example}
             onConnect={weighMine}
             onTestWallet={startTestWallet}
+            usdcHeld={
+              mainReport && !mainReport.example && mainReport.network !== "devnet" && publicKey?.toBase58() === mainReport.address
+                ? mainReport.lines.filter((l) => l.mint === "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v").reduce((a, l) => a + l.amount, 0)
+                : undefined
+            }
           />
         </section>
       )}

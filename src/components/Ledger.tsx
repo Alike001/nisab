@@ -32,8 +32,8 @@ export default function Ledger({ report, cur, valuation, excluded, setExcluded }
         </div>
         <p className="text-xs text-ink-2">Counting: <b className="text-ink">{valuation === "honest" ? "what you could sell for" : "screen price"}</b></p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
+      <div className="overflow-x-auto print:overflow-visible">
+        <table className="w-full min-w-[760px] print:min-w-0 text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-wider text-ink-2">
               <th className="px-6 py-3">Count</th><th className="py-3">Token</th><th className="py-3 text-right">Screen value</th>

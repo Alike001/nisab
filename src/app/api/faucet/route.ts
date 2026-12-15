@@ -3,7 +3,7 @@ import { Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemProgram, Transa
 
 /**
  * Devnet-only drip for the built-in test wallet: 0.03 devnet SOL (about $1.50 of test money),
- * only to wallets that hold less than 0.02, at most 3 per visitor per hour.
+ * only to wallets that hold less than 0.02, at most 5 top-ups per visitor per hour.
  */
 const DRIP = 0.03 * LAMPORTS_PER_SOL;
 const devnet = new Connection(process.env.SOLANA_DEVNET_RPC_URL || process.env.NEXT_PUBLIC_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com", "confirmed");
@@ -15,7 +15,6 @@ export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   const now = Date.now();
   const recent = (seen.get(ip) ?? []).filter((t) => now - t < 3600_000);
-  if (recent.length >= 3) return NextResponse.json({ error: "You've had enough test SOL for this hour. Try again later." }, { status: 429 });
 
   let to: PublicKey;
   try {
@@ -26,6 +25,9 @@ export async function POST(req: NextRequest) {
   try {
     const bal = await devnet.getBalance(to);
     if (bal >= 0.02 * LAMPORTS_PER_SOL) return NextResponse.json({ ok: true, already: true, sol: bal / LAMPORTS_PER_SOL });
+    // Only top-ups count toward the limit: a wallet that still has test SOL never sees it.
+    if (recent.length >= 5)
+      return NextResponse.json({ error: "Free test SOL is limited to 5 top-ups an hour, to keep it free for everyone. Try again in a little while, or use faucet.solana.com." }, { status: 429 });
     const faucet = Keypair.fromSecretKey(Uint8Array.from(Buffer.from(secret, "base64")));
     if ((await devnet.getBalance(faucet.publicKey)) < DRIP + 10_000)
       return NextResponse.json({ error: "The Nisab test faucet is empty right now. Get free test SOL at faucet.solana.com." }, { status: 503 });

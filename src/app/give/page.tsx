@@ -24,6 +24,20 @@ export default function Give() {
   const ok = name.trim().length > 1 && valid(wallet);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
+  // Remember the charity on this device, so closing the tab doesn't mean typing it all again.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("nisab-give") || "null");
+      if (saved) { setName(saved.name ?? ""); setWallet(saved.wallet ?? ""); setTest(!!saved.test); }
+    } catch { /* private mode */ }
+    setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try { localStorage.setItem("nisab-give", JSON.stringify({ name, wallet, test })); } catch { /* private mode */ }
+  }, [loaded, name, wallet, test]);
+  const [find, setFind] = useState("");
   const q = `to=${wallet.trim()}&name=${encodeURIComponent(name.trim())}${test ? "&net=devnet" : ""}`;
   const payLink = `${origin}/app?${q}`;
   const actionUrl = `${origin}/api/actions/give?${q}`;
@@ -59,6 +73,18 @@ export default function Give() {
             <li>✓ Funds land directly in your wallet: Nisab never holds money</li>
           </ul>
           <a href="/blink" className="ghost-btn mt-6 inline-block rounded-full px-5 py-2.5 text-sm">See a working test Blink →</a>
+          <form
+            onSubmit={(e) => { e.preventDefault(); if (valid(find)) window.location.href = `/received/${find.trim()}?net=${test ? "devnet" : "mainnet"}`; }}
+            className="mt-8 rounded-2xl border border-rule bg-paper-2 p-4"
+          >
+            <p className="text-sm font-medium">Already set up? See the zakat your wallet received</p>
+            <p className="mt-1 text-xs text-ink-2">Paste the receiving wallet. No login: gifts are read live from Solana.</p>
+            <div className="mt-3 flex gap-2">
+              <input value={find} onChange={(e) => setFind(e.target.value)} aria-label="Receiving wallet" placeholder="Receiving wallet address" spellCheck={false}
+                className="num min-w-0 flex-1 rounded-xl border border-ink/30 bg-white/60 px-3 py-2 text-xs outline-none focus:border-ink" />
+              <button disabled={!valid(find)} className="ink-btn rounded-xl px-4 text-xs disabled:opacity-40">Open</button>
+            </div>
+          </form>
         </div>
         <div className="rounded-3xl border border-ink bg-white/50 p-5 shadow-[6px_6px_0_var(--ink)] sm:p-7">
           <label className="block text-sm">
@@ -79,6 +105,12 @@ export default function Give() {
             ))}
           </div>
           {!ok && <p className="mt-3 text-xs text-ink-2">Fill in both fields and your links appear below.</p>}
+          {ok && (
+            <p className="mt-3 text-xs text-ink-2">
+              Saved on this device: come back to <b className="text-ink">/give</b> any time and your links are here.{" "}
+              <button onClick={() => { setName(""); setWallet(""); setTest(false); }} className="underline">Clear</button>
+            </p>
+          )}
           <div className={`mt-6 space-y-4 transition ${ok ? "" : "pointer-events-none opacity-40"}`}>
             {[
               ["Donation page", payLink, "Opens Nisab with your wallet pre-filled as the recipient."],

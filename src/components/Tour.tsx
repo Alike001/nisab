@@ -17,7 +17,7 @@ export default function Tour({ onClose }: { onClose: () => void }) {
   }, [i]);
   const s = STEPS[i];
   return (
-    <div role="dialog" aria-label="Guide" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-ink bg-paper p-5 shadow-[4px_4px_0_var(--ink)] sm:bottom-6">
+    <div role="dialog" aria-label="Guide" className="print:hidden fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-ink bg-paper p-5 shadow-[4px_4px_0_var(--ink)] sm:bottom-6">
       <div className="flex items-start justify-between gap-4">
         <p className="font-serif text-xl">{s.title}</p>
         <button onClick={onClose} aria-label="Close guide" className="text-ink-2 hover:text-ink">✕</button>

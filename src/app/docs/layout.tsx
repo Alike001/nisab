@@ -10,8 +10,8 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
   return (
     <div className="relative z-10 flex min-h-screen flex-col overflow-x-clip">
       <SiteHeader />
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-10 md:grid-cols-[220px_1fr] md:py-14">
-        <aside className="md:sticky md:top-24 md:self-start">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 py-10 md:grid-cols-[220px_minmax(0,1fr)] md:py-14">
+        <aside className="min-w-0 md:sticky md:top-24 md:self-start">
           <p className="mb-3 hidden px-3 text-xs uppercase tracking-[.2em] text-gold md:block">Guide</p>
           <DocsNav />
           <div className="mt-6 hidden rounded-xl border border-rule p-4 text-sm md:block">

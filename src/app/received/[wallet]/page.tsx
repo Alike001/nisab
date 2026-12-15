@@ -81,7 +81,7 @@ async function Gifts({ params, searchParams }: PageProps<"/received/[wallet]">) 
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-ink-2">
         <a href="" className="ghost-btn rounded-full px-4 py-2 text-sm text-ink">Refresh</a>
-        <span>Read live from Solana, not from a database. Lists the latest 120 payments to this wallet that carry the Nisab zakat memo. Amounts are in US dollars at the time of giving.</span>
+        <span>Read live from Solana, not from a database. Lists the latest 120 payments to this wallet that carry the Nisab zakat memo. Amounts are in US dollars at the time of giving. Bookmark this page, or find it again any time from <a href="/give" className="underline">For charities</a>.</span>
       </div>
     </>
   );

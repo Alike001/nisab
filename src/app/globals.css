@@ -95,3 +95,4 @@ body {
   .paper-grain::before, .paper-grain::after { display: none !important; }
   #verdict, #result > * { box-shadow: none !important; break-inside: avoid; }
 }
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }

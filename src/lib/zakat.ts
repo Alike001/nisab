@@ -29,27 +29,37 @@ export function computeZakat({ walletUsd, otherAssetsUsd, debtsUsd, nisab }: Zak
 export function formatMoney(usd: number, cur: Currency, opts: { compact?: boolean } = {}) {
   const v = usd / cur.usdPer;
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: cur.code.toUpperCase(),
       maximumFractionDigits: v >= 100 ? 0 : 2,
       notation: opts.compact && v >= 1e6 ? "compact" : "standard",
     }).format(v);
   } catch {
-    return `${v.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${cur.code.toUpperCase()}`;
+    return `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${cur.code.toUpperCase()}`;
   }
 }
 
+const HIJRI_MONTHS = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"];
+/** Numeric hijri parts. Month names come from our own list: some phone browsers print Gregorian names for this calendar. */
+function hijriParts(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(date);
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value.replace(/\D/g, ""));
+  const p = { day: n("day"), month: n("month"), year: n("year") };
+  if (!p.day || !p.month || !p.year || p.month > 12 || p.year < 1400 || p.year > 1600) throw new Error("no hijri calendar");
+  return p;
+}
 export function hijri(date = new Date()) {
   try {
-    return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(date);
+    const p = hijriParts(date);
+    return `${HIJRI_MONTHS[p.month - 1]} ${p.day}, ${p.year} AH`;
   } catch {
     return "";
   }
 }
 export function hijriYear(date = new Date()) {
   try {
-    return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { year: "numeric" }).format(date).replace(/\D/g, "");
+    return String(hijriParts(date).year);
   } catch {
     return "";
   }
