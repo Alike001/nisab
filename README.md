@@ -18,9 +18,9 @@ A real public wallet, scanned with Nisab today:
 
 | | |
 | --- | --- |
-| Wallet app shows | $12,700,837 |
+| Wallet app shows | $12,708,801 |
 | Could actually be sold for | **$118,996** |
-| Zakat on the screen value | $317,520 |
+| Zakat on the screen value | $317,720 |
 | **Zakat, honestly** | **$2,975** |
 
 150 tokens: 113 have no market at all, and airdrops worth millions on screen have no buyers. [Scan it yourself](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY).
@@ -57,7 +57,7 @@ Nisab reads every token in a Solana wallet, prices each one with CoinGecko's on-
 | What | Link |
 | --- | --- |
 | Live mainnet read of a 150-token wallet | [Scan result](https://nisab-kappa.vercel.app/app?wallet=86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY) |
-| Zakat payment made through the app (devnet) | TODO: receipt link + Solana Explorer link |
+| Zakat payment made through the app (devnet, wallet-signed in Phantom) | [Nisab receipt](https://nisab-kappa.vercel.app/r/2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK?net=devnet) · [Solana Explorer](https://explorer.solana.com/tx/2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK?cluster=devnet) |
 | Blink action metadata | [/api/actions/give](https://nisab-kappa.vercel.app/api/actions/give?to=9sJj7t7thUsxyJ3hWg1EkgRnVrPbrvFBugGU1hLh62XQ&name=Test%20Fund) |
 
 ## Quick start

@@ -33,10 +33,10 @@ export default function Give() {
   return (
     <div className="relative z-10 flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-10 md:grid-cols-2">
+      <main className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-10 md:grid-cols-2 [&>*]:min-w-0">
         <div>
           <p className="text-xs uppercase tracking-[.2em] text-gold">For mosques, charities and zakat funds</p>
-          <h1 className="mt-3 font-serif text-5xl leading-tight tracking-tight">Collect zakat on Solana with one link.</h1>
+          <h1 className="mt-3 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">Collect zakat on Solana with one link.</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-2">
             Most givers don&apos;t know what they owe on their crypto, so they don&apos;t give it. Your link fixes that. Donors tap{" "}
             <b className="text-ink">Pay my exact zakat</b>: Nisab weighs their wallet with live CoinGecko prices and sends exactly 2.5% straight to your wallet in USDC.
@@ -48,7 +48,7 @@ export default function Give() {
             <li>✓ Funds land directly in your wallet: Nisab never holds money</li>
           </ul>
         </div>
-        <div className="rounded-3xl border border-ink bg-white/50 p-7 shadow-[6px_6px_0_var(--ink)]">
+        <div className="rounded-3xl border border-ink bg-white/50 p-5 shadow-[6px_6px_0_var(--ink)] sm:p-7">
           <label className="block text-sm">
             <span className="mb-1.5 block text-xs uppercase tracking-wider text-ink-2">Organisation name</span>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Lagos Central Mosque Zakat Fund"

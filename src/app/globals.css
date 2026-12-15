@@ -52,3 +52,29 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* the landing scale "weighs" gently; pans counter-rotate so they hang straight */
+@keyframes rock { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes rock-inv { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-7deg); } }
+.scale-rock { animation: rock 3.2s ease-in-out infinite; }
+.scale-rock-inv { animation: rock-inv 3.2s ease-in-out infinite; }
+
+/* app intro */
+@keyframes intro-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes intro-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.intro-in { animation: intro-in .7s cubic-bezier(.2,.7,.2,1) both; }
+.intro-line { animation: intro-line 1.4s cubic-bezier(.5,0,.2,1) .3s both; transform-origin: left; }
+
+/* styled native select: light on low-end phones, still a real picker */
+.select-pill {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231c1a16' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale-rock, .scale-rock-inv, .intro-in, .intro-line { animation: none !important; }
+}
+.intro-seen .intro-overlay { display: none; }

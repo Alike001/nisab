@@ -2,12 +2,13 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import Attribution from "@/components/Attribution";
 import LiveNisab from "@/components/LiveNisab";
+import HeroScale from "@/components/HeroScale";
 
 /* A real, public wallet (Solana co-founder's), scanned through Nisab on 15 Dec 2026. */
 const CASE = {
   address: "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
-  screen: 12_700_837,
-  honest: 125_719,
+  screen: 12_708_801,
+  honest: 118_996,
   tokens: 150,
   noMarket: 113,
 };
@@ -87,38 +88,43 @@ export default function Landing() {
           <p className="mt-4 text-sm text-ink-2">Free · no sign-up · works on any phone · <Link href="/docs" className="underline decoration-gold underline-offset-4">read the guide</Link></p>
         </div>
 
-        {/* the case: a real wallet, as a ledger slip */}
-        <figure className="rise rounded-3xl border border-ink bg-white/60 p-6 shadow-[6px_6px_0_var(--ink)] md:p-7">
-          <figcaption className="flex items-center justify-between text-[11px] uppercase tracking-[.18em] text-ink-2">
-            <span>A real public wallet</span>
-            <span className="num">{CASE.address.slice(0, 4)}…{CASE.address.slice(-4)}</span>
-          </figcaption>
-          <dl className="mt-5 space-y-3 text-sm">
-            <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-rule pb-3">
-              <dt className="text-ink-2">Wallet app says</dt>
-              <dd className="num text-2xl text-ink-2 line-through decoration-rust/70">{usd(CASE.screen)}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-rule pb-3">
-              <dt className="text-ink-2">Could actually sell for</dt>
-              <dd className="num text-2xl font-semibold text-green">{usd(CASE.honest)}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-rule pb-3">
-              <dt className="text-ink-2">Zakat on the screen value</dt>
-              <dd className="num text-lg text-rust">{usd(CASE.screen * 0.025)}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="font-medium">Zakat, honestly</dt>
-              <dd className="num text-3xl font-semibold">{usd(CASE.honest * 0.025)}</dd>
-            </div>
-          </dl>
-          <p className="mt-5 text-xs leading-relaxed text-ink-2">
-            {CASE.tokens} tokens: {CASE.noMarket} with no market at all, and airdrops worth millions on screen that nobody is buying. Scanned with Nisab on 15&nbsp;Dec&nbsp;2026.{" "}
-            <Link href={`/app?wallet=${CASE.address}`} className="underline underline-offset-2">Scan it again, live</Link>
-          </p>
-        </figure>
+        <HeroScale />
       </section>
 
       <LiveNisab />
+
+      {/* ---------- the case: a real wallet ---------- */}
+      <section className="mx-auto w-full max-w-6xl px-5 pt-14">
+        <figure className="rise rounded-3xl border border-ink bg-white/60 p-6 shadow-[6px_6px_0_var(--ink)] md:p-8">
+          <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[.18em] text-ink-2">
+            <span>A real public wallet, scanned with Nisab · 15 Dec 2026</span>
+            <span className="num">{CASE.address.slice(0, 4)}…{CASE.address.slice(-4)} · {CASE.tokens} tokens</span>
+          </figcaption>
+          <dl className="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-4">
+            <div>
+              <dt className="text-sm text-ink-2">Wallet app says</dt>
+              <dd className="num mt-1 text-2xl text-ink-2 line-through decoration-rust/70 md:text-3xl">{usd(CASE.screen)}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-ink-2">Could actually sell for</dt>
+              <dd className="num mt-1 text-2xl font-semibold text-green md:text-3xl">{usd(CASE.honest)}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-ink-2">Zakat on the screen value</dt>
+              <dd className="num mt-1 text-2xl text-rust md:text-3xl">{usd(CASE.screen * 0.025)}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-medium">Zakat, honestly</dt>
+              <dd className="num mt-1 text-3xl font-semibold md:text-4xl">{usd(CASE.honest * 0.025)}</dd>
+            </div>
+          </dl>
+          <p className="mt-6 border-t border-dashed border-rule pt-4 text-sm leading-relaxed text-ink-2">
+            {CASE.noMarket} of its {CASE.tokens} tokens have no market at all, and airdrops worth millions on screen have no buyers. Paying 2.5% of the screen value would mean
+            paying {Math.round(CASE.screen / CASE.honest)}× too much.{" "}
+            <Link href={`/app?wallet=${CASE.address}`} className="font-medium text-ink underline decoration-gold underline-offset-4">Scan it again, live →</Link>
+          </p>
+        </figure>
+      </section>
 
       {/* ---------- problem ---------- */}
       <section id="problem" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-20">

@@ -7,7 +7,7 @@ import { formatMoney, hijri, nextHawl, type Currency } from "@/lib/zakat";
 import { useNetwork } from "./Network";
 
 /** A real devnet payment made through this app, shown at the end of the example walk-through. */
-const SAMPLE_RECEIPT = process.env.NEXT_PUBLIC_SAMPLE_RECEIPT || "";
+const SAMPLE_RECEIPT = process.env.NEXT_PUBLIC_SAMPLE_RECEIPT || "2iYzESYhBpddiqTJAQWndWvz8a8inUXwEai9SYBPz4ipCjSp4THMoJmwixDeMQM5eu94MBmhqz5M7SzrP6JrHGeK";
 
 function validKey(s: string) {
   try {
